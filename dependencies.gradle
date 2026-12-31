@@ -10,7 +10,7 @@ ext {
   caffeineVersion = '3.3.0'
   quartzVersion = '2.5.2'
   springBootVersion = '4.0.9'
-  springDataVersion = '4.0.8'
+  springDataVersion = '4.2.1'
   springFrameworkVersion = '7.0.10'
   springRetryVersion = '2.0.13'
   springStateMachineCoreVersion = '2.5.0'
