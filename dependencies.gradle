@@ -99,7 +99,7 @@ ext {
   openTelemetryVersion = '1.67.0'
 
   // Google
-  googleHttpClientVersion = '2.2.0'
+  googleHttpClientVersion = '2.2.1'
 
   // Database
   hibernateCoreVersion = '7.2.25.Final'
