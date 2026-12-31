@@ -36,7 +36,7 @@ ext {
   httpClient4Version = '4.5.14'
   httpCore4Version = '4.4.16'
   httpCoreVersion = '5.4.3'
-  nettyVersion = '4.2.19.Final'
+  nettyVersion = '4.2.22.Final'
   reactorNettyHttp = '1.3.8'
   reactorBomVersion = '2025.0.8'
   okhttpVersion = '5.5.0'
