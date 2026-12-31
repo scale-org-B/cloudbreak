@@ -85,7 +85,7 @@ ext {
   jsonSmartVersion = '2.4.9'
   snakeYamlVersion = '2.7'
   xerces = '2.12.2'
-  jacksonDatabindNullable = "0.2.12"
+  jacksonDatabindNullable = "0.2.13"
 
   // Templating
   freemarkerVersion = '2.3.35'
