@@ -7,7 +7,7 @@ ext {
   openapiGeneratorGradlePlugin = '7.15.0'
 
   // Spring
-  caffeineVersion = '3.3.0'
+  caffeineVersion = '3.3.1'
   quartzVersion = '2.5.2'
   springBootVersion = '4.0.9'
   springDataVersion = '4.0.8'
