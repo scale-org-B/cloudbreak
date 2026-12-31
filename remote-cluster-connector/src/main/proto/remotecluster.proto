@@ -1,0 +1,235 @@
+syntax = "proto3";
+
+package remotecluster;
+
+option java_package = "com.cloudera.thunderhead.service.remotecluster";
+option java_outer_classname = "RemoteClusterProto";
+option go_package = "com/cloudera/cdp/protobuf";
+
+import "options.proto";
+
+option (options.FileExtension.audit) = true;
+
+// RemoteCluster Service :: RemoteCluster Service is a web service to manage the on-prem clusters.
+service RemoteCluster {
+
+  option (options.ServiceExtension.apiServiceName) = {
+    lowercase: "remotecluster"
+    camelcase: "RemoteCluster"
+  };
+
+  // Register a Private Cloud control plane. :: Register a Private Cloud control plane in Public Cloud.
+  rpc RegisterPvcControlPlane (RegisterPvcControlPlaneRequest)
+      returns (RegisterPvcControlPlaneResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.right) = "remotecluster/registerPvcControlPlane";
+    option (options.MethodExtension.mutating) = true;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+
+  // Unregister a Private Cloud control plane. :: Unregister a Private Cloud control plane from the Public Cloud, and clean up the Public Cloud resources from Private Cloud control plane resulting complete termination of the connection.
+  rpc UnregisterPvcControlPlane (UnregisterPvcControlPlaneRequest)
+      returns (UnregisterPvcControlPlaneResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.mutating) = true;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+
+  // Describe a registered Private Cloud control plane configuration. :: Describe a registered Private Cloud control plane configuration.
+  rpc DescribePvcControlPlane (DescribePvcControlPlaneRequest)
+      returns (DescribePvcControlPlaneResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.mutating) = false;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+
+  // Rotates the agent credentials. :: Rotates the Jumpgate Agent's credentials in PvC.
+  rpc RotateAgentCredentials (RotateAgentCredentialsRequest)
+      returns (RotateAgentCredentialsResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.mutating) = true;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+
+  // List registered Private Cloud control plane configurations. :: List registered Private Cloud control plane configurations.
+  rpc ListPvcControlPlanes (ListPvcControlPlanesRequest)
+      returns (ListPvcControlPlanesResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.paginates) = true;
+    option (options.MethodExtension.pagingDefaultMaxItems) = 20;
+    option (options.MethodExtension.mutating) = false;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+
+  // Test the connectivity to the Private Cloud control plane. :: Test the connectivity from Public Cloud control plane to the registered Private Cloud control plane.
+  rpc TestPvcControlPlaneConnectivity (TestPvcControlPlaneConnectivityRequest)
+      returns (TestPvcControlPlaneConnectivityResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.mutating) = false;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+
+  // Update the Private Cloud control plane registration. :: Update the Private Cloud control plane registration in Public Cloud.
+  rpc UpdatePvcControlPlane (UpdatePvcControlPlaneRequest)
+      returns (UpdatePvcControlPlaneResponse) {
+    option (options.MethodExtension.hidden) = true;
+    option (options.MethodExtension.hiddenReason) = "IN_DEVELOPMENT";
+    option (options.MethodExtension.mutating) = true;
+    option (options.MethodExtension.entitlement) = "CDP_HYBRID_CLOUD";
+  }
+}
+
+// Request object for the RegisterPvcControlPlaneRequest method.
+message RegisterPvcControlPlaneRequest {
+  // The account ID of the Private Cloud control plane.
+  string pvcId = 1 [(options.FieldExtension.required) = true];
+  // The name of the Private Cloud control plane.
+  string name = 2 [(options.FieldExtension.required) = true];
+  // The base URL of the Private Cloud control plane.
+  string baseUrl = 3 [(options.FieldExtension.required) = true, (options.FieldExtension.noParamfile) = true];
+  // The name or ID or CRN of the SAML identity provider from Public Cloud control plane in which users are allowed to operate on the Private Cloud control plane.
+  // The same or equivalent SAML IDP should be used by the Public Cloud control plane and the Private Cloud control plane, in order for the user to be mapped by SAML user ID.
+  string samlIdentityProvider = 4 [(options.FieldExtension.required) = true];
+  // The description of the Private Cloud control plane.
+  string description = 5;
+}
+
+// Response object for the RegisterPvcControlPlaneResponse method.
+message RegisterPvcControlPlaneResponse {
+  // The Private Cloud control plane configuration.
+  PvcControlPlaneConfiguration controlPlaneConfiguration = 1;
+  // The connectivity configuration to be used by the Private Cloud control plane.
+  string connectivityConfiguration = 2;
+}
+
+// Request object for the UnregisterPvcControlPlaneRequest method.
+message UnregisterPvcControlPlaneRequest {
+  // The account ID or CRN of the Private Cloud control plane.
+  string pvc = 1 [(options.FieldExtension.required) = true];
+  // Set to `true` to unregister on premises clusters.
+  // Defaults to `false` if not set. if `false` on premises clusters will not be unregistered.
+  bool unregisterOnPremClusters = 2;
+  // Set to `true` to enable force unregister, This option may be used when on premises control plane connection has failed or the delete operation is failing.
+  // This option only guarantees to remove this instance from cloud control plane, and may leave hybrid connection lingering on on premises control plane.
+  // You may have to delete the connection from on premises control plane manually for complete cleanup.
+  // Defaults to `false` if not set.
+  bool force = 3;
+}
+
+// Response object for the UnregisterPvcControlPlaneResponse method.
+message UnregisterPvcControlPlaneResponse {
+}
+
+// Request object for the DescribePvcControlPlaneRequest method.
+message DescribePvcControlPlaneRequest {
+  // The account ID or CRN of the Private Cloud control plane.
+  string pvc = 1 [(options.FieldExtension.required) = true];
+}
+
+// Response object for the DescribePvcControlPlaneResponse method.
+message DescribePvcControlPlaneResponse {
+  // The Private Cloud control plane configuration.
+  PvcControlPlaneConfiguration controlPlaneConfiguration = 1;
+}
+
+// Request object for the  RotateAgentCredentialsRequest method.
+message RotateAgentCredentialsRequest {
+  option (options.MessageExtension.hidden) = true;
+  option (options.MessageExtension.hiddenReason) = "IN_DEVELOPMENT";
+  // The account ID or CRN of the Private Cloud control plane.
+  string pvc = 1 [(options.FieldExtension.required) = true];
+}
+
+// Response object for the RotateAgentCredentialsResponse method.
+message RotateAgentCredentialsResponse {
+  option (options.MessageExtension.hidden) = true;
+  option (options.MessageExtension.hiddenReason) = "IN_DEVELOPMENT";
+}
+
+// Request object for the  UpdatePvcControlPlane method.
+message UpdatePvcControlPlaneRequest {
+  option (options.MessageExtension.hidden) = true;
+  option (options.MessageExtension.hiddenReason) = "IN_DEVELOPMENT";
+  // The account ID or CRN of the Private Cloud control plane.
+  string pvc = 1 [(options.FieldExtension.required) = true];
+  // The name or ID or CRN of the SAML identity provider from Public Cloud control plane in which users are allowed to operate on the Private Cloud control plane.
+  // The same or equivalent SAML IDP should be used by the Public Cloud control plane and the Private Cloud control plane, in order for the user to be mapped by SAML user ID.
+  string samlIdentityProvider = 4 [(options.FieldExtension.required) = true];
+  // The description of the Private Cloud control plane.
+  string description = 5;
+}
+
+// Response object for the UpdatePvcControlPlane method.
+message UpdatePvcControlPlaneResponse {
+  option (options.MessageExtension.hidden) = true;
+  option (options.MessageExtension.hiddenReason) = "IN_DEVELOPMENT";
+}
+
+// Request object for the ListPvcControlPlanesRequest method.
+message ListPvcControlPlanesRequest {
+  // The page size.
+  int32 pageSize = 1 [(options.FieldExtension.pagingPageSize) = true,
+    (options.FieldExtension.minimum) = 1,
+    (options.FieldExtension.maximum) = 100];
+  // A token to specify where to start paginating. This is the nextToken from a previously truncated response.
+  string pageToken = 2 [(options.FieldExtension.pagingInputToken) = true];
+}
+
+// Response object for the ListPvcControlPlanesResponse method.
+message ListPvcControlPlanesResponse {
+  // The Private Cloud control plane configurations.
+  repeated PvcControlPlaneConfiguration controlPlaneConfigurations = 1 [(options.FieldExtension.pagingResult) = true];
+  // The token to use when requesting the next set of results. If not present, there are no additional results.
+  string nextPageToken = 2 [(options.FieldExtension.pagingOutputToken) = true];
+}
+
+// Request object for the TestPvcControlPlaneConnectivity method.
+message TestPvcControlPlaneConnectivityRequest {
+  // The account ID or CRN of the Private Cloud control plane.
+  string pvc = 1 [(options.FieldExtension.required) = true];
+}
+
+// Response object for the TestPvcControlPlaneConnectivity method.
+message TestPvcControlPlaneConnectivityResponse {
+}
+
+// Private Cloud control plane configuration.
+message PvcControlPlaneConfiguration {
+  // The account ID of the Private Cloud control plane.
+  string pvcId = 1;
+  // The CRN of the Private Cloud control plane.
+  string pvcCrn = 2;
+  // The type for the Private Cloud control plane, this is always be CDP_PVC.
+  ClusterType.Value type = 3;
+  // The name of the Private Cloud control plane.
+  string name = 4;
+  // The description of the Private Cloud control plane.
+  string description = 5;
+  // The base URL of the Private Cloud control plane.
+  string baseUrl = 6;
+  // The IDP CRN of the user.
+  string idpCrn = 7;
+  // The status of the Private Cloud control plane.
+  string pvcStatus = 8;
+  // The total number of environments in the Private Cloud control plane.
+  int32 pvcEnvironmentCount = 9;
+  // The date/time for the last updated time.
+  int64 lastUpdatedTime = 10 [(options.FieldExtension.datetime) = true];
+  // The status of the Jumpgate Agent Secret Rotation in the Private Cloud control plane.
+  string agentSecretRotationStatus = 11 [(options.FieldExtension.hidden) = true,
+    (options.FieldExtension.hiddenReason) = "IN_DEVELOPMENT"];
+}
+
+// The type of a remote cluster.
+message ClusterType {
+  enum Value {
+    // CDP Private Cloud control plane.
+    CDP_PVC = 0;
+  }
+}

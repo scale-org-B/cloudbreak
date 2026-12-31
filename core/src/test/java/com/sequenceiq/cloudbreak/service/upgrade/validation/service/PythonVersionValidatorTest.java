@@ -1,0 +1,100 @@
+package com.sequenceiq.cloudbreak.service.upgrade.validation.service;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.sequenceiq.cloudbreak.cloud.model.catalog.Image;
+import com.sequenceiq.cloudbreak.common.exception.UpgradeValidationFailedException;
+import com.sequenceiq.cloudbreak.common.service.PlatformStringTransformer;
+import com.sequenceiq.cloudbreak.core.CloudbreakImageCatalogException;
+import com.sequenceiq.cloudbreak.dto.StackDto;
+import com.sequenceiq.cloudbreak.service.image.ImageCatalogService;
+import com.sequenceiq.cloudbreak.service.upgrade.ClusterUpgradeProperties;
+import com.sequenceiq.cloudbreak.service.upgrade.ClusterUpgradePropertiesTestUtils;
+import com.sequenceiq.cloudbreak.service.upgrade.ServiceUpgradeValidationRequestTestUtils;
+import com.sequenceiq.cloudbreak.service.upgrade.validation.PythonVersionBasedRuntimeVersionValidator;
+import com.sequenceiq.common.model.ImageCatalogPlatform;
+
+@ExtendWith(MockitoExtension.class)
+class PythonVersionValidatorTest {
+
+    private static final List<Image> CDH_IMAGES = Collections.emptyList();
+
+    private static final String CLOUD_PLATFORM = "cloud-platform";
+
+    private static final String PLATFORM_VARIANT = "platform-variant";
+
+    private static final long WORKSPACE_ID = 2L;
+
+    private static final String IMAGE_CATALOG_NAME = "image-catalog-name";
+
+    private static final String ACCOUNT_ID = "1234";
+
+    private static final String STACK_CRN = "crn:cdp:sdx:us-west-1:1234:stack:mystack";
+
+    @InjectMocks
+    private PythonVersionValidator underTest;
+
+    @Mock
+    private PythonVersionBasedRuntimeVersionValidator pythonVersionBasedRuntimeVersionValidator;
+
+    @Mock
+    private ImageCatalogService imageCatalogService;
+
+    @Mock
+    private PlatformStringTransformer platformStringTransformer;
+
+    @Mock
+    private StackDto stack;
+
+    @Mock
+    private Set<ImageCatalogPlatform> imageCatalogPlatformSet;
+
+    @BeforeEach
+    void before() throws CloudbreakImageCatalogException {
+        when(stack.getWorkspaceId()).thenReturn(WORKSPACE_ID);
+        when(stack.getCloudPlatform()).thenReturn(CLOUD_PLATFORM);
+        when(stack.getPlatformVariant()).thenReturn(PLATFORM_VARIANT);
+        when(stack.getResourceCrn()).thenReturn(STACK_CRN);
+        when(platformStringTransformer.getPlatformStringForImageCatalogSet(CLOUD_PLATFORM, PLATFORM_VARIANT)).thenReturn(imageCatalogPlatformSet);
+        when(imageCatalogService.getAllCdhImages(eq(ACCOUNT_ID), eq(WORKSPACE_ID), eq(IMAGE_CATALOG_NAME), eq(imageCatalogPlatformSet))).thenReturn(CDH_IMAGES);
+    }
+
+    @Test
+    void testValidateShouldThrowValidationExceptionWhenTheUpgradeIsNotPermittedForTheTargetImage() {
+        ClusterUpgradeProperties properties = createProperties();
+
+        when(pythonVersionBasedRuntimeVersionValidator.isUpgradePermittedForRuntime(stack, CDH_IMAGES, properties)).thenReturn(false);
+
+        assertThrows(UpgradeValidationFailedException.class, () -> underTest.validate(createValidationRequest(properties)));
+    }
+
+    @Test
+    void testValidateShouldNotThrowValidationExceptionWhenTheUpgradeIsPermittedForTheTargetImage() {
+        ClusterUpgradeProperties properties = createProperties();
+
+        when(pythonVersionBasedRuntimeVersionValidator.isUpgradePermittedForRuntime(stack, CDH_IMAGES, properties)).thenReturn(true);
+
+        underTest.validate(createValidationRequest(properties));
+    }
+
+    private ServiceUpgradeValidationRequest createValidationRequest(ClusterUpgradeProperties properties) {
+        return ServiceUpgradeValidationRequestTestUtils.of(stack, properties);
+    }
+
+    private ClusterUpgradeProperties createProperties() {
+        return ClusterUpgradePropertiesTestUtils.withCurrentAndTargetRuntime("7.2.17", "7.2.18", IMAGE_CATALOG_NAME, false, true, false);
+    }
+}

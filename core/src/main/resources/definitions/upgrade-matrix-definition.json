@@ -1,0 +1,170 @@
+{
+  "runtime_upgrade_matrix": [
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.11"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.12"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10|11)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.14"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10|11|12)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.15"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10|11|12|14)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.16"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10|11|12|14|15)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.17"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10|11|12|14|15|16)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.2\\.18"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.1\\.0"
+        },
+        {
+          "version": "7\\.2\\.(0|1|2|6|7|8|9|10|11|12|14|15|16|17)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.3\\.1"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.2\\.(17|18)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.3\\.2"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.2\\.18"
+        },
+        {
+          "version": "7\\.3\\.1"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.3\\.3"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.2\\.18"
+        },
+        {
+          "version": "7\\.3\\.(1|2)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.3\\.4"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.2\\.18"
+        },
+        {
+          "version": "7\\.3\\.(1|2|3)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.3\\.5"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.2\\.18"
+        },
+        {
+          "version": "7\\.3\\.(1|2|3|4)"
+        }
+      ]
+    },
+    {
+      "target_runtime": {
+        "version": "7\\.3\\.6"
+      },
+      "source_runtime": [
+        {
+          "version": "7\\.2\\.18"
+        },
+        {
+          "version": "7\\.3\\.(1|2|3|4|5)"
+        }
+      ]
+    }
+  ]
+}

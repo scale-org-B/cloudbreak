@@ -1,0 +1,24 @@
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+  }
+  dependencies {
+    classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
+  }
+}
+
+plugins {
+    id "java-library"
+}
+
+dependencies {
+  api project(':auth-internal-api')
+
+  implementation    group: 'org.springframework.boot',  name: 'spring-boot-starter-jersey', version: "$springBootVersion"
+  implementation    group: 'org.springframework',       name: 'spring-aspects',             version: "$springFrameworkVersion"
+  implementation    group: 'commons-beanutils',         name: 'commons-beanutils',          version: "$commonsBeanutilsVersion"
+
+  testImplementation  group: 'org.mockito',               name: 'mockito-core',               version: "$mockitoVersion"
+  testImplementation  group: 'org.assertj',               name: 'assertj-core',               version: "$assertjVersion"
+}

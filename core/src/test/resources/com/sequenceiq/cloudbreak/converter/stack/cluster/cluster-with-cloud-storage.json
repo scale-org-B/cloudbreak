@@ -1,0 +1,23 @@
+{
+  "name" : "mycluster",
+  "knoxTopologyName" : "cb",
+  "emailNeeded" : true,
+  "blueprintName": "my-blueprint",
+  "description" : "my cluster description",
+  "kerberosName" : "somename",
+  "gateway" : {
+    "enableKnoxGateway": "false"
+  },
+  "ambari":{
+    "userName" : "user",
+    "password" : "pass"
+  },
+  "validateBlueprint" : true,
+  "emailTo": "admin@example.com",
+  "cloudStorage" : {
+    "name": "teszt",
+    "type": "ADLS_GEN_2",
+    "defaultFs": true
+  },
+  "encryptionProfileCrn": "crn:cdp:environments:us-west-1:cloudera:encryptionProfile:custom-123"
+}

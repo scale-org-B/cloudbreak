@@ -1,0 +1,17 @@
+buildscript {
+    repositories {
+        maven { url = "$repoUrl" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
+    }
+}
+
+plugins {
+    id "java-library"
+}
+
+dependencies {
+    api project(':common')
+}

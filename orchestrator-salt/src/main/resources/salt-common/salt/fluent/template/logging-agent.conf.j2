@@ -1,0 +1,12 @@
+{%- from 'fluent/settings.sls' import fluent with context %}
+{% set cpuarch = salt['grains.get']('cpuarch') %}
+# CONFIGURED BY SALT - do not edit
+<system>
+  workers {{ numberOfWorkers }}
+  <log>
+    rotate_size 209715
+    rotate_age 3
+  </log>
+</system>
+@include input.conf
+@include output.conf

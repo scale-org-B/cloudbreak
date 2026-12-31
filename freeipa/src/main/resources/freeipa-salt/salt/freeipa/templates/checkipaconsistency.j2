@@ -1,0 +1,4 @@
+[IPA]
+domain = {{ salt['pillar.get']('freeipa:domain') }}
+binddn = cn=Directory Manager
+bindpw = {{ salt['pillar.get']('freeipa:password') }}

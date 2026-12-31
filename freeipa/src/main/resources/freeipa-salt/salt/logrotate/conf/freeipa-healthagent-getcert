@@ -1,0 +1,8 @@
+/var/log/freeipa-healthagent-getcert.log {
+    missingok
+    compress
+    delaycompress
+    notifempty
+    size 1M
+    rotate 6
+}

@@ -1,0 +1,37 @@
+name: "gcp-longrunning-e2e-tests"
+tests:
+  - name: "gcp_longrunning_e2e_tests"
+    classes:
+      # The longest tests (1.5-3h) go first, so they start right away instead of waiting for a free thread
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaUpgradeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaMultiAzUpgradeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxMultiAzLifecycleTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaMultiAzRepairTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaMultiAzScalingTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.environment.EnvironmentStopStartTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXUpgradeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXDatahubOnSharedDlTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.dbserverencryption.GcpExternalDatabaseServerEncryptionTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxUpgradeDatabaseServerTests
+        excludedMethods:
+          - testSDXDatabaseUpgradeWithEncryption
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxUpgradeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxRepairTests
+        excludedMethods:
+          - testSDXMultiRepairIDBRokerAndMasterWithTerminatedEC2InstancesAws
+          - testSDXMultiRepairIDBRokerAndMasterWithTerminatedEC2InstancesAwsNative
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxResizeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxResizeRecoveryTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxResizeWithMultiAzEnabledTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxResizeWithSameShapeTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxCustomInstanceResizeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaRebuildv2Tests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxRollingVerticalScaleTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXMultiAzUpgradeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXKraftMigrationTest
+        excludedMethods:
+          - testKraftMigrationFailAtUpscale
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxKraftMigrationTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXVolumesAddAndModificationTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.tagupdate.UserDefinedTagUpdateTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaMultiAzMigrationTest

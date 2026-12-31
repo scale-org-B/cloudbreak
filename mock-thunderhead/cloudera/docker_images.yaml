@@ -1,0 +1,2 @@
+docker_images:
+  cloudbreak-mock-thunderhead: hortonworks/cloudbreak-mock-thunderhead

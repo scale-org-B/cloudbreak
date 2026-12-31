@@ -1,0 +1,78 @@
+name: 'Schema Compatibility Test'
+description: 'Run schema compatibility tests'
+
+runs:
+  using: "composite"
+  steps:
+    - name: schema_compatibility_test
+      id: schema_compatibility_test
+      shell: bash
+      run: |-
+        export INTEGRATIONTEST_SUITE_FILES=file:/it/src/main/resources/testsuites/v4/mock/all-in-mock-package.yaml
+        export AWS=false
+        export INTEGRATIONTEST_MAX_PG_NETWORK_OUTPUT=9.5GB
+        export INTEGRATIONTEST_UMS_HOST=thunderhead-mock
+        export INTEGRATIONTEST_UMS_PORT=8982
+        export INTEGRATIONTEST_CDL_HOST=thunderhead-mock
+        export INTEGRATIONTEST_CDL_PORT=8982
+
+        make schema-compatiblity-steps_schema_compatiblity
+    - name: schema_compatibility_test_show_result
+      if: ${{ always() }}
+      uses: Kitchen/RE-thirdparty-actions/actions/testng-report@main
+      env:
+        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN}}
+      with:
+        fail_if_empty: false
+        commit: ${{ github.event.pull_request.head.sha }}
+        show_skipped: true
+        check_name: 'Schema Compatibility Test Report'
+        report_paths: |
+          **/testng-results.xml
+    - name: schema_compatibility_test_compress_results
+      if: ${{ always() }}
+      shell: bash
+      run: |-
+        cd integration-test
+        make compress-results
+    # Upload could be trimmed further with upload-artifact v4's store-only mode (compression-level: 0),
+    # but v4 is not supported on our internal GitHub Enterprise Server, so we stay on the vendored v3.
+    - name: schema_compatibility_test_collect_service_artifacts
+      uses: cloudbreak/cloudbreak-github-actions/actions/upload-artifact@master
+      if: ${{ always() }}
+      with:
+        name: schema-compatibility-test-cb-service-logs-artifact
+        retention-days: 5
+        # Both archives are already gzipped by compress-results.sh.
+        # The service logs (cloudbreak/datalake/environment/freeipa/redbeams/...) live inside
+        # integcb-logs.tar.gz; the loose gateway/cluster-proxy/thunderhead logs are in gateway-logs.tar.gz.
+        path: |
+          integration-test/integcb-logs.tar.gz
+          integration-test/gateway-logs.tar.gz
+    - name: schema_compatibility_test_collect_test_artifacts
+      uses: cloudbreak/cloudbreak-github-actions/actions/upload-artifact@master
+      if: ${{ always() }}
+      with:
+        name: schema-compatibility-test-suites_log-artifact
+        retention-days: 5
+        # Already gzipped by compress-results.
+        path: |
+          integration-test/suites.tar.gz
+    - name: schema_compatibility_test_collect_test_result_artifacts
+      uses: cloudbreak/cloudbreak-github-actions/actions/upload-artifact@master
+      if: ${{ always() }}
+      with:
+        name: schema-compatibility-test-test-output-artifact
+        retention-days: 5
+        # Already gzipped by compress-results.
+        path: |
+          integration-test/test-output.tar.gz
+    - name: schema_compatibility_test_collect_test_console_output_artifacts
+      uses: cloudbreak/cloudbreak-github-actions/actions/upload-artifact@master
+      if: ${{ always() }}
+      with:
+        name: schema-compatibility-test-test_console_output-artifact
+        retention-days: 5
+        # Already gzipped by compress-results.
+        path: |
+          integration-test/test-console-output.tar.gz

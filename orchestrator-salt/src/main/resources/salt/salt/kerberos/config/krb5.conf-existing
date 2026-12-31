@@ -1,0 +1,52 @@
+{%- set secretEncryptionEnabled = True if salt['pillar.get']('cluster:secretEncryptionEnabled', False) == True else False %}
+{%- set cCacheStoragePath = salt['pillar.get']('kerberos:cCacheSecretLocation') if secretEncryptionEnabled == True else '/tmp' %}
+{%- set kerberosConfigPath = salt['pillar.get']('kerberos:kerberosSecretLocation') if secretEncryptionEnabled == True else '/etc' %}
+{%- set gov_cloud = salt['pillar.get']('cluster:gov_cloud', False) %}
+{%- if "ipa_member" in grains.get('roles', []) or "ad_member" in grains.get('roles', []) -%}
+includedir /etc/krb5.conf.d/
+includedir /var/lib/sss/pubconf/krb5.include.d/
+{%- endif %}
+
+[logging]
+ default = FILE:/var/log/krb5libs.log
+ kdc = FILE:/var/log/krb5kdc.log
+ admin_server = FILE:/var/log/kadmind.log
+
+[libdefaults]
+  default_realm = {{ salt['pillar.get']('kerberos:realm')|upper }}
+  {%- if "ipa_member" in grains.get('roles', []) %}
+  dns_lookup_realm = true
+  dns_lookup_kdc = true
+  {%- else %}
+  dns_lookup_realm = false
+  {%- endif %}
+  rdns = false
+  dns_canonicalize_hostname = false
+  ticket_lifetime = 24h
+  forwardable = true
+  udp_preference_limit = 1
+  default_ccache_name = {{ cCacheStoragePath }}/krb5cc_%{uid}
+  default_keytab_name = {{ kerberosConfigPath }}/krb5.keytab
+  renew_lifetime = 7d
+  max_retries = 1
+{%- if gov_cloud %}
+  allow_weak_crypto = false
+  pkinit_dh_min_bits = 4096
+{%- endif %}
+
+[realms]
+  {{ salt['pillar.get']('kerberos:realm')|upper }} = {
+  {%- if "ipa_member" in grains.get('roles', []) %}
+    pkinit_anchors = FILE:/var/lib/ipa-client/pki/kdc-ca-bundle.pem
+    pkinit_pool = FILE:/var/lib/ipa-client/pki/ca-bundle.pem
+  {%- else %}
+  {% for kdchost in salt['pillar.get']('kerberos:url').split(',') %}
+    kdc = {{ kdchost }}
+  {% endfor %}
+    admin_server = {{ salt['pillar.get']('kerberos:adminUrl') }}
+  {%- endif %}
+ }
+
+[domain_realm]
+ .{{ salt['grains.get']('domain') }} = {{ salt['pillar.get']('kerberos:realm')|upper }}
+ {{ salt['grains.get']('domain') }} = {{ salt['pillar.get']('kerberos:realm')|upper }}

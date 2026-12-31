@@ -1,0 +1,47 @@
+package com.sequenceiq.cloudbreak.api.endpoint.v4.stacks.base.parameter.instancegroup;
+
+import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.sequenceiq.cloudbreak.common.mappable.CloudPlatform;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(Include.NON_NULL)
+public class GcpInstanceGroupV4Parameters extends InstanceGroupV4ParametersBase {
+
+    private String opId;
+
+    public String getOpId() {
+        return opId;
+    }
+
+    public void setOpId(String opId) {
+        this.opId = opId;
+    }
+
+    @Override
+    public Map<String, Object> asMap() {
+        Map<String, Object> map = super.asMap();
+        putIfValueNotNull(map, "opid", opId);
+        return map;
+    }
+
+    @Override
+    @JsonIgnore
+    @Schema(hidden = true)
+    public CloudPlatform getCloudPlatform() {
+        return CloudPlatform.GCP;
+    }
+
+    @Override
+    public void parse(Map<String, Object> parameters) {
+        super.parse(parameters);
+        opId = getParameterOrNull(parameters, "opid");
+    }
+}

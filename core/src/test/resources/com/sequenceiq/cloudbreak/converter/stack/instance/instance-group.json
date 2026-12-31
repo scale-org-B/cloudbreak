@@ -1,0 +1,22 @@
+{
+  "type": "GATEWAY",
+  "name": "groupName",
+  "nodeCount": 1,
+  "cloudPlatform": "AZURE",
+  "template": {
+    "rootVolume": {
+      "size": 10
+    }
+  },
+  "securityGroup": {
+    "securityGroupIds": [
+      "id"
+    ]
+  },
+  "network": {
+    "subnetIds": ["subnet-123"]
+  },
+  "azure": {
+    "discoveryName": "name"
+  }
+}

@@ -1,0 +1,23 @@
+name: "azure-e2e-tests"
+tests:
+  - name: "azure_e2e_tests"
+    classes:
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXEncryptedVolumeTest
+        includedMethods:
+          - testCreateDistroXWithEncryptedVolumesInSingleRG
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXRepairTests
+        excludedMethods:
+          - testSecretRotationAndMasterRepairWithTerminatedInstancesAwsNative
+          - testSecretRotationAndMasterRepairWithTerminatedInstancesAws
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXMarketplaceImageTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaScalingTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaRecipeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaRotationTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxImagesTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.environment.AzureMarketplaceImageTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.InternalSdxRepairWithRecipeTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.environment.AzureMultiAzFreeIpaTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaMultiAzScalingTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.database.RedbeamsDatabaseInstanceTypeFallbackE2ETest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.sdxpro.SdxLightDutyProLifecycleTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.sdxpro.SdxEnterpriseProLifecycleTest

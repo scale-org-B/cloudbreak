@@ -1,0 +1,13 @@
+{
+  "name" : "mycluster",
+  "emailNeeded" : true,
+  "blueprintName": "my-blueprint",
+  "description" : "my cluster description",
+  "ambari":{
+    "userName" : "user",
+    "password" : "pass"
+  },
+  "emailTo": "admin@example.com",
+  "validateBlueprint" : true,
+  "encryptionProfileCrn": "crn:cdp:environments:us-west-1:cloudera:encryptionProfile:custom-123"
+}

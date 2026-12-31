@@ -1,0 +1,49 @@
+plugins {
+  id "java-library"
+}
+
+repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+}
+
+jar {
+    archiveBaseName = 'template-manager-core'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation project(':common-model')
+    implementation project(':common-handlebar')
+    implementation project(':orchestrator-api')
+    implementation project(':core-api')
+    implementation project(':core-model')
+    implementation project(':cloud-api')
+    implementation project(':cloud-common')
+    implementation project(':secret-engine')
+    implementation project(':workspace')
+
+    testImplementation group: 'org.springframework.boot',  name: 'spring-boot-starter',            version: "$springBootVersion"
+    testImplementation group: 'org.springframework.boot',  name: 'spring-boot-starter-test',       version: "$springBootVersion"
+    testImplementation (group: 'org.mockito',              name: 'mockito-core',                   version: "$mockitoVersion") {
+        exclude group: 'org.hamcrest'
+    }
+    testImplementation (group: 'org.hamcrest', name: 'hamcrest', version: "$hamcrestVersion")
+    testImplementation project(path: ':core-model', configuration: 'tests')
+}
+
+tasks.register('testJar', Jar) {
+  dependsOn testClasses
+  archiveBaseName = "test-${project.name}"
+  archiveClassifier = 'test'
+  from sourceSets.test.output
+  from sourceSets.main.output
+}
+
+configurations {
+    tests
+}
+
+artifacts {
+    tests testJar
+}

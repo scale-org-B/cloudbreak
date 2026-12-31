@@ -1,0 +1,7 @@
+<suite name="Suite1" verbose="2" parallel="methods" thread-count="1">
+    <test name="all-tests" >
+        <packages>
+            <package name="com.sequenceiq.it.cloudbreak.newway.testcase.mock"/>
+        </packages>
+    </test>
+</suite>

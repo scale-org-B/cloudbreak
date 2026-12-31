@@ -1,0 +1,16 @@
+apply plugin: 'java-library'
+
+repositories {
+    mavenCentral()
+    maven { url = "$repoUrl" }
+}
+
+jar {
+    archiveBaseName = 'structuredevent-api-cdp'
+    archiveFileName= 'structuredevent-api-cdp.jar'
+}
+
+dependencies {
+  implementation project(':structuredevent-model')
+  implementation project(':common-model')
+}

@@ -1,0 +1,9 @@
+{
+  "name":"cluster-template-azure",
+  "cloudPlatform": "AZURE",
+  "distroXTemplate": {
+    "cluster": {
+      "blueprintName": "Blueprint name"
+    }
+  }
+}

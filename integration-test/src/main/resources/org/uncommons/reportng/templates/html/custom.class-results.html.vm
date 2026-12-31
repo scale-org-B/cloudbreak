@@ -1,0 +1,138 @@
+## This macro formats the results (whether passed, skipped or failed) of the test
+## methods in a single class for inclusion in the HTML report.  It assumes that the
+## the results for the class are in a variable called $classResults.  $id is a page
+## scope variable that is used to assign unique identifiers to divs.
+
+#foreach ($testResult in $classResults)
+<tr>
+  <td class="method">
+    #set ($testInstanceName = "")
+    #if ($testResult.testName)
+        #set ($testName = $testResult.testName)
+        #if ($testName.matches("^.*(_test).*"))
+            #set ($testName = $testResult.testName.split("_").get(1))
+        #end
+        #set ($testInstanceName = " ($testName)")
+    #end
+    #set ($name = $testResult.name)
+    #if ($name.matches("^.*(_test).*"))
+        #set ($name = $testResult.name.split("_").get(1))
+    #end
+    #if ($testResult.method.description && $testResult.method.description.length() > 0)
+      <span class="description" title="$testResult.method.description">$name$testInstanceName</span>
+    #else
+      $name$testInstanceName
+    #end
+    #set ($searchUrlIndexPostFix = "searchUrl")
+    #set ($searchUrl = $testResult.testContext.getAttribute("$name$testInstanceName$searchUrlIndexPostFix"))
+    #if ( $searchUrl )
+        <br />
+        &#183; <a href=$searchUrl target="_blank">Search in logs</a>
+        <br />
+    #end
+    #set ($freeipaStorageUrlIndexPostFix = "freeipaStorageUrl")
+    #set ($freeipaStorageUrl = $testResult.testContext.getAttribute("$name$testInstanceName$freeipaStorageUrlIndexPostFix"))
+    #if ( $freeipaStorageUrl )
+        &#183; <a href=$freeipaStorageUrl target="_blank">FreeIpa Cluster Logs</a>
+        <br />
+    #end
+    #set ($datalakeStorageUrlIndexPostFix = "datalakeStorageUrl")
+    #set ($datalakeStorageUrl = $testResult.testContext.getAttribute("$name$testInstanceName$datalakeStorageUrlIndexPostFix"))
+    #if ( $datalakeStorageUrl )
+        &#183; <a href=$datalakeStorageUrl target="_blank">Datalake Cluster Logs</a>
+        <br />
+    #end
+    #set ($datahubStorageUrlIndexPostFix = "datahubStorageUrl")
+    #set ($datahubStorageUrl = $testResult.testContext.getAttribute("$name$testInstanceName$datahubStorageUrlIndexPostFix"))
+    #if ( $datahubStorageUrl )
+        &#183; <a href=$datahubStorageUrl target="_blank">Datahub Cluster Logs</a>
+        <br />
+    #end
+  </td>
+  <td class="duration">
+    $utils.formatDuration($testResult.startMillis, $testResult.endMillis)s
+  </td>
+  <td class="result">
+    ## Display the dependencies for skipped test methods.
+    #if ($testResult.status == 3) ## 3 means skipped.
+      #if( $utils.hasDependentGroups($testResult) )
+        <i>$messages.getString("dependsOnGroups"): </i>
+        <span class="dependency">$utils.getDependentGroups($testResult)</span>
+        <br />
+      #end
+      #if ($utils.hasDependentMethods($testResult))
+        <i>$messages.getString("dependsOnMethods"): </i>
+        <span class="dependency">$utils.getDependentMethods($testResult)</span>
+      #end
+      #if ($utils.hasSkipException($testResult))
+      	<i>$messages.getString("skipped.reason"): </i>
+      	<span class="dependency">$utils.getSkipExceptionMessage($testResult)</span>
+      #end
+    #end
+
+    #if ($utils.hasArguments($testResult))
+      <i>$messages.getString("methodArguments"): </i><span class="arguments">$utils.getArguments($testResult)</span><br />
+    #end
+
+    ##Show alternate output for the test
+    #set ($alternateLogKey = "alternateLog")
+    #set ($alternateLog = $testResult.getAttribute("$alternateLogKey"))
+    #if ($alternateLog)
+      $alternateLog
+    #end
+
+
+    ## Show logger output for the test.
+    #set ($output = $utils.getTestOutput($testResult))
+    #if ($output.size() > 0)
+    <div class="testOutput">
+      #foreach( $line in $output )
+        #if ($meta.shouldEscapeOutput())
+          $utils.escapeHTMLString($line)<br />
+        #else
+          $line
+        #end
+      #end
+    </div>
+    #end
+
+
+    #if ($testResult.throwable && ( $testResult.status == 2 || $meta.shouldShowExpectedExceptions()))
+    <a href="javascript:toggleElement('exception-$id', 'block')" title="$messages.getString("clickToExpandCollapse")"><b>$utils.escapeHTMLString( $testResult.throwable.toString() )</b></a><br />
+    <div class="stackTrace" id="exception-$id">
+      #foreach ($element in $testResult.throwable.stackTrace)
+        $utils.escapeHTMLString( $element.toString() )<br />
+      #end
+      #set ($causes = $utils.getCauses($testResult.throwable))
+      #foreach ($throwable in $causes)
+        #set ($id = $id + 1)
+        <b>$messages.getString("causedBy"): </b> <a href="javascript:toggleElement('exception-$id', 'block')" title="Click to expand/collapse">$utils.escapeHTMLString( $throwable.toString() )</a><br />
+        <div class="stackTrace" id="exception-$id">
+          #foreach ($element in $throwable.stackTrace)
+            $utils.escapeHTMLString($element.toString())<br />
+          #end
+        </div>
+      #end
+    </div>
+    #end
+    #set ($id = $id + 1)
+    #set ($measurePostFix="measurements")
+    #set ($measure = $testResult.getAttribute("$testResult.name$measurePostFix"))
+    #if ($measure)
+      <table style="border: 1px solid black;">
+        <caption>Measurements</caption>
+          <tr style="border: 1px solid black;">
+            <th style="border: 1px solid black;">Action</th>
+            <th style="border: 1px solid black;">Duration</th>
+          </tr>
+      #foreach ($pi in $measure.getAll())
+        <tr style="border: 1px solid black;">
+          <td style="border: 1px solid black;">$pi.getAction()</td>
+          <td style="border: 1px solid black;">$pi.getDuration()ms</td>
+        </tr>
+      #end
+      </table>
+    #end
+  </td>
+</tr>
+#end

@@ -1,0 +1,43 @@
+package com.sequenceiq.cloudbreak.converter.v4.stacks.network;
+
+import java.util.Map;
+
+import jakarta.inject.Inject;
+
+import org.springframework.stereotype.Component;
+
+import com.sequenceiq.cloudbreak.api.endpoint.v4.stacks.request.network.NetworkV4Request;
+import com.sequenceiq.cloudbreak.common.converter.ResourceNameGenerator;
+import com.sequenceiq.cloudbreak.common.exception.BadRequestException;
+import com.sequenceiq.cloudbreak.common.json.Json;
+import com.sequenceiq.cloudbreak.common.mappable.ProviderParameterCalculator;
+import com.sequenceiq.cloudbreak.common.type.APIResourceType;
+import com.sequenceiq.cloudbreak.domain.Network;
+import com.sequenceiq.common.api.type.OutboundInternetTraffic;
+
+@Component
+public class NetworkV4RequestToNetworkConverter {
+
+    @Inject
+    private ResourceNameGenerator resourceNameGenerator;
+
+    @Inject
+    private ProviderParameterCalculator providerParameterCalculator;
+
+    public Network convert(NetworkV4Request source) {
+        Network network = new Network();
+        network.setName(resourceNameGenerator.generateName(APIResourceType.NETWORK));
+        network.setSubnetCIDR(source.getSubnetCIDR());
+        network.setOutboundInternetTraffic(OutboundInternetTraffic.ENABLED);
+
+        Map<String, Object> parameters = providerParameterCalculator.get(source).asMap();
+        if (parameters != null) {
+            try {
+                network.setAttributes(new Json(parameters));
+            } catch (IllegalArgumentException ignored) {
+                throw new BadRequestException("Invalid parameters");
+            }
+        }
+        return network;
+    }
+}

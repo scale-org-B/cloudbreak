@@ -1,0 +1,19 @@
+{
+  "Name": "Cloudera Management Console Azure Operator for Azure Flexible server",
+  "IsCustom": true,
+  "Description": "This role definition contains the required actions to launch a cluster with Azure Flexible server.",
+  "Actions": [
+    "Microsoft.DBforPostgreSQL/flexibleServers/read",
+    "Microsoft.DBforPostgreSQL/flexibleServers/write",
+    "Microsoft.DBforPostgreSQL/flexibleServers/delete",
+    "Microsoft.DBforPostgreSQL/flexibleServers/start/action",
+    "Microsoft.DBforPostgreSQL/flexibleServers/stop/action",
+    "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/write",
+    "Microsoft.DBforPostgreSQL/flexibleServers/configurations/write",
+    "Microsoft.DBforPostgreSQL/flexibleServers/privateEndpointConnectionsApproval/action"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": []
+}

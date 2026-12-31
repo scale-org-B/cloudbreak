@@ -1,0 +1,8 @@
+{
+  "description": "__RUNTIME_VERSION__ - Orphan: No Sidecar",
+  "blueprint": {
+    "cdhVersion": "__RUNTIME_VERSION__",
+    "blueprintName": "orphan",
+    "services": []
+  }
+}

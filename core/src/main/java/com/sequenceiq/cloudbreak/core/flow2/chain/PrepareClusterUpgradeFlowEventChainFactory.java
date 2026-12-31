@@ -1,0 +1,108 @@
+package com.sequenceiq.cloudbreak.core.flow2.chain;
+
+import static com.cloudera.thunderhead.service.common.usage.UsageProto.CDPClusterStatus.Value.UNSET;
+import static com.cloudera.thunderhead.service.common.usage.UsageProto.CDPClusterStatus.Value.UPGRADE_PREPARE_FAILED;
+import static com.cloudera.thunderhead.service.common.usage.UsageProto.CDPClusterStatus.Value.UPGRADE_PREPARE_FINISHED;
+import static com.cloudera.thunderhead.service.common.usage.UsageProto.CDPClusterStatus.Value.UPGRADE_PREPARE_STARTED;
+import static com.sequenceiq.cloudbreak.core.flow2.cluster.sync.ClusterSyncEvent.CLUSTER_SYNC_EVENT;
+import static com.sequenceiq.cloudbreak.core.flow2.stack.sync.StackSyncEvent.STACK_SYNC_EVENT;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import jakarta.inject.Inject;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import com.cloudera.thunderhead.service.common.usage.UsageProto.CDPClusterStatus.Value;
+import com.sequenceiq.cloudbreak.common.event.Selectable;
+import com.sequenceiq.cloudbreak.common.exception.NotFoundException;
+import com.sequenceiq.cloudbreak.core.CloudbreakImageNotFoundException;
+import com.sequenceiq.cloudbreak.core.flow2.cluster.datalake.upgrade.preparation.ClusterUpgradePreparationState;
+import com.sequenceiq.cloudbreak.core.flow2.cluster.datalake.upgrade.preparation.event.ClusterUpgradePreparationTriggerEvent;
+import com.sequenceiq.cloudbreak.core.flow2.cluster.datalake.upgrade.validation.ClusterUpgradeValidationState;
+import com.sequenceiq.cloudbreak.core.flow2.cluster.datalake.upgrade.validation.event.ClusterUpgradeValidationTriggerEvent;
+import com.sequenceiq.cloudbreak.core.flow2.event.StackSyncTriggerEvent;
+import com.sequenceiq.cloudbreak.core.flow2.event.UpgradePreparationChainTriggerEvent;
+import com.sequenceiq.cloudbreak.reactor.api.event.StackEvent;
+import com.sequenceiq.cloudbreak.service.ComponentConfigProviderService;
+import com.sequenceiq.cloudbreak.structuredevent.service.telemetry.mapper.ClusterUseCaseAware;
+import com.sequenceiq.common.model.OsType;
+import com.sequenceiq.flow.core.chain.FlowEventChainFactory;
+import com.sequenceiq.flow.core.chain.config.FlowTriggerEventQueue;
+
+@Component
+public class PrepareClusterUpgradeFlowEventChainFactory implements FlowEventChainFactory<UpgradePreparationChainTriggerEvent>, ClusterUseCaseAware {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PrepareClusterUpgradeFlowEventChainFactory.class);
+
+    private static final boolean LOCK_COMPONENTS = false;
+
+    private static final boolean ROLLING_UPGRADE_ENABLED = false;
+
+    private static final boolean REPLACE_VMS = false;
+
+    @Inject
+    private ComponentConfigProviderService componentConfigProviderService;
+
+    @Override
+    public String initEvent() {
+        return FlowChainTriggers.CLUSTER_UPGRADE_PREPARATION_CHAIN_TRIGGER_EVENT;
+    }
+
+    @Override
+    public FlowTriggerEventQueue createFlowTriggerEventQueue(UpgradePreparationChainTriggerEvent event) {
+
+        LOGGER.debug("Creating flow trigger event queue for upgrade preparation with event {}", event);
+        Queue<Selectable> flowEventChain = new ConcurrentLinkedQueue<>();
+        flowEventChain.addAll(getFullSyncEvent(event));
+        flowEventChain.addAll(createUpgradeValidationTriggerEvent(event));
+        flowEventChain.addAll(createClusterUpgradePreparationTriggerEvent(event));
+        return new FlowTriggerEventQueue(getName(), event, flowEventChain);
+    }
+
+    @Override
+    public Value getUseCaseForFlowState(Enum flowState) {
+        if (ClusterUpgradeValidationState.INIT_STATE.equals(flowState)) {
+            return UPGRADE_PREPARE_STARTED;
+        } else if (ClusterUpgradePreparationState.CLUSTER_UPGRADE_PREPARATION_FINISHED_STATE.equals(flowState)) {
+            return UPGRADE_PREPARE_FINISHED;
+        } else if (flowState.toString().endsWith("FAILED_STATE")) {
+            return UPGRADE_PREPARE_FAILED;
+        } else {
+            return UNSET;
+        }
+    }
+
+    private List<Selectable> createUpgradeValidationTriggerEvent(UpgradePreparationChainTriggerEvent event) {
+        return List.of(new ClusterUpgradeValidationTriggerEvent(event.getResourceId(), event.accepted(), event.getImageChangeDto(),
+                LOCK_COMPONENTS, ROLLING_UPGRADE_ENABLED, REPLACE_VMS));
+    }
+
+    private List<Selectable> createClusterUpgradePreparationTriggerEvent(UpgradePreparationChainTriggerEvent event) {
+        return List.of(new ClusterUpgradePreparationTriggerEvent(event.getResourceId(), event.accepted(), event.getImageChangeDto(),
+                event.getRuntimeVersion(), getCurrentOsType(event.getResourceId()), null));
+    }
+
+    private List<Selectable> getFullSyncEvent(UpgradePreparationChainTriggerEvent event) {
+        LOGGER.info("Add sync events for full sync");
+        List<Selectable> syncEvents = new ArrayList<>();
+
+        syncEvents.add(new StackSyncTriggerEvent(STACK_SYNC_EVENT.event(), event.getResourceId(), true, event.accepted()));
+        syncEvents.add(new StackEvent(CLUSTER_SYNC_EVENT.event(), event.getResourceId()));
+
+        return syncEvents;
+    }
+
+    private OsType getCurrentOsType(Long stackId) {
+        try {
+            return OsType.getByOsTypeString(componentConfigProviderService.getImage(stackId).getOsType());
+        } catch (CloudbreakImageNotFoundException e) {
+            throw new NotFoundException("Image not found for stack", e);
+        }
+    }
+}

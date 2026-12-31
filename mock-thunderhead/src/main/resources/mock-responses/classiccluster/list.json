@@ -1,0 +1,9 @@
+[
+  {
+    "name": "transactions-openstack-dl",
+    "datacenterName": "classiccluster",
+    "type": "REAL",
+    "url": "https://10.129.27.114:7183",
+    "auth": "cbd:Password123!"
+  }
+]

@@ -1,0 +1,40 @@
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+    maven { url = "$springRepoUrl" }
+  }
+  dependencies {
+    classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
+  }
+}
+
+apply plugin: 'java-library'
+apply plugin: 'io.spring.dependency-management'
+
+dependencyManagement {
+  dependencies {
+    dependencySet(group: 'org.springframework.boot', version: "$springBootVersion") {
+      entry('spring-boot-starter-web') {
+        exclude group: 'com.fasterxml.jackson.core', name: 'jackson-databind'
+      }
+    }
+
+    dependency group: 'com.fasterxml.jackson.core',         name: 'jackson-databind',            version: "$jacksonVersion"
+  }
+}
+
+dependencies {
+  implementation project(":common")
+  implementation group: 'org.springframework.boot',              name: 'spring-boot-starter-web'
+  // Boot 4 moved RestTemplateBuilder out of starter-web into spring-boot-restclient.
+  implementation group: 'org.springframework.boot',              name: 'spring-boot-restclient',       version: "$springBootVersion"
+  testImplementation group: 'org.mockito',                       name: 'mockito-core',                 version: "$mockitoVersion"
+  testImplementation(group: "org.springframework.boot",   name: "spring-boot-starter-test",     version: "$springBootVersion") {
+    exclude group: "junit"
+  }
+}
+
+checkstyle {
+  checkstyleMain.exclude '**/generated/**'
+}

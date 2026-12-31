@@ -1,0 +1,28 @@
+{
+  "images": {
+    "freeipa-images": [
+      {
+        "date": "2019-05-07",
+        "description": "Cloudbreak official prewarmed IPA image",
+        "images": {
+          "mock": {
+            "default": "mockimage"
+          }
+        },
+        "os": "redhat9",
+        "os_type": "redhat9",
+        "uuid": "DEFAULT_IMAGE_UUID"
+      }
+    ]
+  },
+  "versions": {
+    "freeipa": [
+      {
+        "images": [
+          "DEFAULT_IMAGE_UUID"
+        ],
+        "defaults": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+# Canonical runtime-version policy, shared by every service that ships Cloudera Runtime templates
+# (currently core and datalake).
+#
+# Runtimes are added AHEAD of their images, so a new CR needs no CB change before QA can use it: `supported`
+# lists patch versions that have no images yet, and `latest` is the top of that buffer. The daily
+# runtime-buffer-check workflow (.github/workflows/runtime-buffer-check.yaml) keeps `latest` at least 3 patch
+# versions ahead of the newest runtime in the test image catalog (also across a new minor line): when the buffer
+# runs low it opens a PR that adds the next 5 versions here. A new CR then only needs a CB change when its
+# templates differ from the newest overlay, and that template delta must merge before RE publishes its prod
+# images: nothing on the CB side stops the inherited templates going live once the images land.
+#
+#   base       the frozen runtime whose full templates live on disk; newer runtimes are sparse
+#              overlays on top of it. This is the single source of truth for the base version.
+#   supported  THE canonical list. Drives which duty directories load, and `advertised`/`patched`.
+#   default    the runtime offered by default in the UI / API. Lags `supported` deliberately: it is
+#              promoted only once a prewarmed production image exists.
+#   advertised versions offered in the UI. Empty means "same as supported".
+#   latest     newest version core will serve blueprints for: the top of the runtime buffer, normally ahead of
+#              the newest runtime that has images.
+#   patched    NOT configurable: always derived as the supported versions above `base`.
+#
+# `latest` and `default` are never derived from `supported`, because blank is a meaningful value for
+# both: it asks for the dynamic image-catalog-driven behaviour, and stage/prod rely on that. Deriving
+# them would silently pin those deployments. A deployment that wants the dynamic behaviour overrides
+# the value to empty (CB_RUNTIMES_LATEST="", or a mounted override of this file).
+#
+# This policy lives in its own file - rather than in common-config.yml - so that a deployment can
+# override the whole policy, and nothing else, by mounting a single file under cb.etc.config.dir.
+# Individual deployments still override any of these through the environment
+# (CB_RUNTIMES_LATEST, CB_RUNTIMES_SUPPORTED, ...) or by mounting a service-common-config.yml under
+# cb.etc.config.dir; both take precedence over the values below.
+cb:
+  runtimes:
+    base: "7.3.3"
+    supported: "7.2.7,7.2.10,7.2.12,7.2.14,7.2.15,7.2.16,7.2.17,7.2.18,7.3.1,7.3.2,7.3.3,7.3.4,7.3.5,7.3.6,7.3.7,7.3.8,7.3.9"
+    default: "7.3.2"
+    advertised: ""
+    latest: "7.3.9"
+    overlay:
+      enabled: true
+
+# java - single source of truth for Java (JDK) version handling across the CDP control plane services.
+#
+# versions            - which Java versions a cluster on a given runtime may run, and therefore what a
+#                       new cluster may be created with.
+#                       'from' is inclusive, 'until' is EXCLUSIVE, omitting 'until' means "and every
+#                       newer runtime". The '.X' suffix wildcards the last segment, so 'until: 7.3.1.X'
+#                       covers the whole 7.3.1 line.
+# switch-restrictions - exceptions where moving a RUNNING cluster onto a Java version needs a newer
+#                       runtime than creating a cluster with it does. Switching to 'jdk' is blocked
+#                       on runtimes before 'until' (EXCLUSIVE) and allowed from 'until' on. Omitting 'until'
+#                       means a running cluster can never be switched to 'jdk'. Only versions that differ
+#                       appear here; everything else may be switched to wherever it may run.
+#                       The reason is mandatory, is logged at startup and is returned to the caller on
+#                       rejection.
+# defaults            - which Java version a NEW cluster gets when the request does not specify one.
+#                       The entry with the highest matching 'from' wins, so there is no upper bound to
+#                       maintain. Defaults are never used during a runtime upgrade.
+# auto-upgrades       - what a runtime upgrade does with the Java version of an EXISTING cluster.
+#                       A rule's 'targetFrom' (inclusive) and 'targetUntil' (EXCLUSIVE, optional) bound the
+#                       runtime the cluster is upgraded TO, not the one it is upgraded from.
+#                       1. the current Java version is still switchable on the target runtime ('versions'
+#                          minus 'switch-restrictions'):
+#                          it is kept, unless a rule below matches it AND the upgrade crosses the rule's
+#                          'targetFrom' (the old runtime is before 'targetFrom', the new one is inside the
+#                          rule's target range). Then the rule's 'setJdk' is used, once. Upgrades that start
+#                          inside the target range keep the current version, so a deliberate choice is not
+#                          undone by the next patch upgrade. Example:
+#                            - { targetFrom: 7.3.6, whenJdk: 17, setJdk: 21 }
+#                          moves Java 17 to 21 on 7.3.5 -> 7.3.6, but keeps 17 on 7.3.6 -> 7.3.7,
+#                          while 'versions' still allows creating and switching to 17 on 7.3.6+.
+#                       2. the current Java version is not switchable there: a rule below that matches
+#                          the current version and the target runtime is used on every upgrade into
+#                          its target range, crossing or not
+#                       3. otherwise: the LOWEST Java version that is switchable on the target runtime
+#                          ('versions' minus 'switch-restrictions') is used, but only if it is newer than
+#                          the current one. A cluster is never moved to an older Java version, except by
+#                          an explicit rule.
+#                       At most one rule is applied per upgrade, rules do not chain. With 17 -> 21 at 7.3.6
+#                       and 21 -> 25 at 7.5.0, a Java 17 cluster upgraded from 7.3.5 straight to 7.5.0 moves
+#                       to 21, not 25, and stays on 21 later, because the next upgrade starts at or after 7.5.0.
+#                       Example: a Java 8 cluster upgraded from 7.3.1 to 7.3.2 moves to Java 17 by step 3,
+#                       and to 7.3.4 it would also move to Java 17, not to 21, even if 'defaults' gives 21
+#                       for new 7.3.4 clusters. Moving to a newer Java version than that stays explicit.
+#                       Java 11 is not in java.versions; stacks that already run it keep stack.java_version=11 and
+#                       are migrated by java.auto-upgrades below. Salt/pillar logic still honors 11 on nodes.
+#
+# Overriding (env vars, e.g. JAVA_VERSIONS_2_FROM, or an override file): Spring replaces a whole list, it does
+# not merge entries by index. To change one entry, restate every entry of that list, otherwise the missing
+# entries are lost or startup fails.
+java:
+  versions:
+    - { jdk: 8,  from: 7.1.0, until: 7.3.1.X }
+    - { jdk: 17, from: 7.3.1 }
+    # Java 21 will be enabled from 7.3.4. It is configured from 7.3.3 here to enable testing, and it is
+    # temporarily overridden in the cloud-services-infra repo for prod clusters.
+    - { jdk: 21, from: 7.3.3 }
+  switch-restrictions:
+    - { jdk: 17, until: 7.3.1.500, reason: "CB-30923 Cloudera Manager supports switching a running cluster to JDK 17 from 7.3.1.500" }
+  defaults:
+    - { jdk: 8,  from: 7.1.0 }
+    - { jdk: 17, from: 7.3.1 }
+    # Uncomment once the runtime that defaults to Java 21 is decided (CB-34059).
+    # - { jdk: 21, from: 7.3.5 }
+  auto-upgrades:
+    - { targetFrom: 7.3.1,     targetUntil: 7.3.1.500, whenJdk: 11, setJdk: 8 }
+    - { targetFrom: 7.3.1.500,                         whenJdk: 11, setJdk: 17 }
+    # Uncomment once autoupgrade decided
+    # - { targetFrom: 7.3.6, whenJdk: 17, setJdk: 21 }   # 17 → 21 when upgrading from below 7.3.6 to 7.3.6 or newer

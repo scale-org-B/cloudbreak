@@ -1,0 +1,617 @@
+spring:
+  freemarker:
+    checkTemplateLocation: false
+  main:
+    allow-circular-references: true
+
+# The logfiles will be created in this directory, LOG_PATH system property will be set and can be used in logback.xml
+# http://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-logging.html#boot-features-logging-file-output
+logging:
+  file:
+    path: ${integrationtest.outputdir}
+
+liftie:
+  grpc:
+    port: 8987
+mock:
+  server:
+    address: localhost
+crn:
+  partition: cdp
+  region: us-west-1
+integrationtest:
+  threadCount: 8
+  parallel: methods
+  timeOut: 18000000
+  command: suiteurls
+  outputdir: .
+  publicKeyFile:
+  preflight:
+    enabled: false
+    azure:
+      minQuotaHeadroom: 8
+    gcp:
+      minQuotaHeadroom: 10
+    aws:
+      minQuotaHeadroom: 25
+    endpoints:
+      aws:
+        - ec2.%s.amazonaws.com
+      azure:
+        - management.azure.com
+      gcp:
+        - oauth2.googleapis.com
+  database:
+    connectionUrl: jdbc:postgresql://localhost:5432/
+    username: postgres
+    password: postgres
+  ccm:
+    host:
+    port: 443
+  vault:
+    address: vault
+    port: 8200
+    scheme: http
+  cloudbreak:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  periscope:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+    port: 8085
+  freeipa:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  environment:
+    server: http://localhost
+    createJitter:
+      # Random 0..maxSeconds delay before the env create POSTs requested within windowSeconds after the first one (CB-35055). 0 = off.
+      maxSeconds: 0
+      windowSeconds: 120
+    alternative:
+        server: http://localhost
+  sdx:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  redbeams:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  externalizedcompute:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  remoteenvironment:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  environmentpublicapi:
+    server: http://localhost
+    alternative:
+        server: http://localhost
+  ums:
+    host: usermanagement.internal-insecure.dps.mow-dev.cloudera.com
+    port: 80
+    # Possible values: default, legacy, e2e, e2e_eu
+    accountKey: e2e_eu
+    # Possible values: dev, int, stage, prod
+    deploymentKey: dev
+    jsonSecret:
+      name: real-ums-users-dev
+      version: e556a55296e349f993d324680baa3350
+      destinationPath: "./src/main/resources/ums-users/api-credentials.json"
+  user:
+    accesskey: Y3JuOmFsdHVzOmlhbTp1cy13ZXN0LTE6Y2xvdWRlcmE6dXNlcjptb2NrdXNlckB1bXMubW9jaw==
+    secretkey: nHkdxgZR0BaNHaSYM3ooS6rIlpV5E+k1CIkr+jFId2g=
+    crn:
+    name:
+    workloadPassword: "Admin@123"
+    govWorkloadPassword: "Admin@123Admin@123"
+  userGroup:
+    adminGroupName: testgroupa
+    adminGroupCrn: "crn:altus:iam:us-west-1:f8e2f110-fc7e-4e46-ae55-381aacc6718c:group:testgroupa/ebc27aff-7d91-4f76-bf98-e81dbbd615e9"
+    userGroupName: testgroupb
+    userGroupCrn: "crn:altus:iam:us-west-1:f8e2f110-fc7e-4e46-ae55-381aacc6718c:group:testgroupb/b983b572-9774-4f8f-8377-861b511442de"
+  testsuite:
+    pollingInterval: 30000
+    threadPoolSize: 10
+    skipRemainingTestsAfterOneFailed: true
+    cleanUpOnFailure: false
+  sshPublicKey: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC0Rfl2G2vDs6yc19RxCqReunFgpYj+ucyLobpTCBtfDwzIbJot2Fmife6M42mBtiTmAK6x8kcUEeab6CB4MUzsqF7vGTFUjwWirG/XU5pYXFUBhi8xzey+KS9KVrQ+UuKJh/AN9iSQeMV+rgT1yF5+etVH+bK1/37QCKp3+mCqjFzPyQOrvkGZv4sYyRwX7BKBLleQmIVWpofpjT7BfcCxH877RzC5YMIi65aBc82Dl6tH6OEiP7mzByU52yvH6JFuwZ/9fWj1vXCWJzxx2w0F1OU8Zwg8gNNzL+SVb9+xfBE7xBHMpYFg72hBWPh862Ce36F4NZd3MpWMSjMmpDPh"
+  defaultPrivateKeyFile:
+  subnetCidr: 10.0.0.0/16
+  accessCidr: 10.0.0.0/8
+  imageCatalogName: cloudbreak-default
+  imageCatalogUrl: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-cb-image-catalog.json
+  freeipaImageCatalogUrl: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+  gatewayPort: null
+  imageValidation:
+    sourceCatalogName: cdp-default
+    sourceCatalogUrl:
+    runAdditionalTests: false
+    imageWait:
+      timeoutInMinutes: 15
+    imageLookup:
+      retryIntervalInSeconds: 10
+  baseImageTest:
+    sourceCatalogName: v3-test
+    sourceCatalogUrl: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-cb-image-catalog.json
+  tags:
+    auto: tesztelek
+  clusterShape: LIGHT_DUTY
+  internalClusterShape: CUSTOM
+  internalSdxBlueprintName: "%s - SDX Light Duty: Apache Hive Metastore, Apache Ranger, Apache Atlas"
+  sdxLightDutyProBlueprintName: "%s - SDX Light Duty Pro template with Atlas, HMS, Ranger and their dependent services. Atlas with Postgres backend for Janus Graph"
+  sdxEnterpriseProBlueprintName: "%s - Enterprise SDX Pro template with Atlas, HMS, Ranger and their dependent services. Atlas with Postgres backend for Janus Graph"
+  dataEngDistroXBlueprintName: "%s - Data Engineering: Apache Spark%s, Apache Hive, Apache Oozie"
+  hybridDataMartDistroXBlueprintName: "%s - Hybrid Data Mart: Apache Impala, Hue"
+  dataMartDistroXBlueprintName: "%s - Data Mart: Apache Impala, Hue"
+  streamsHADistroXBlueprintName: "%s - Streams Messaging High Availability: Apache Kafka, Schema Registry, Streams Messaging Manager, Streams Replication Manager, Cruise Control"
+  streamsLDDistroXBlueprintName: "%s - Streams Messaging Light Duty: Apache Kafka, Schema Registry, Streams Messaging Manager, Streams Replication Manager, Cruise Control"
+  streamingAnalyticsLDDistroXBlueprintName: "%s - Streaming Analytics Light Duty with Apache Flink"
+  clouderamanager:
+    defaultUser: admin
+    defaultPassword: cb1STPneh2b6KyJn
+    defaultPort: 7180
+  cloudProvider: MOCK
+  ycloudTest: false
+  runtimeVersion: 7.3.2
+  latestRuntimeVersion: 7.3.2
+  proShapeRuntimeVersion: 7.3.2
+  proShapeMinimumQualifiedRuntimeVersion: 7.3.2.10000
+  upgrade:
+    matrix:
+      7.3.1: 7.2.18
+      7.3.2: 7.3.1
+      7.3.3: 7.3.2
+      7.3.4: 7.3.3
+      7.3.5: 7.3.4
+    currentHARuntimeVersion: 7.3.1
+    currentGovHARuntimeVersion: 7.3.2
+    currentRuntimeVersion: 7.3.1
+    currentGovRuntimeVersion: 7.3.2
+    targetRuntimeVersion: 7.3.5
+    distroXUpgradeCurrentVersion: 7.3.1
+    distroXUpgradeCurrentGovVersion: 7.3.2
+    distroXUpgrade3rdPartyCurrentVersion: 7.3.1
+    distroXUpgrade3rdPartyCurrentGovVersion: 7.3.2
+    distroXUpgradeTargetVersion: 7.3.5
+    distroXUpgrade3rdPartyTargetVersion: 7.3.5
+    runtimeImageRepositoryVersionExclusions:
+      7.3.1:
+        - ".p900."
+    imageCatalogUrl3rdParty: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-cb-image-catalog.json
+  upgradeDatabaseServer:
+    runtimeVersion: 7.3.1
+    originalDatabaseMajorVersion: 11
+    targetDatabaseMajorVersion: 14
+    latest:
+      originalDatabaseMajorVersion: "14"
+      targetDatabaseMajorVersion: "17"
+  privateEndpointEnabled: false
+  java:
+    supportedVersions: 8,17
+
+  spot:
+    enabledCloudPlatforms:
+    # disabled
+    retryEnabled: false
+
+  stackPatch:
+    sleepMinutes: 2
+
+  trust:
+    remoteEnvironmentCrn: crn:cdp:classicclusters:us-west-1:ACCOUNT_ID:cluster:classiccluster-transactions-openstack-dl
+    hdfsPath: transactions-openstack-dl-master0.hybrid.cloudera.org/
+    activeDirectory:
+      fqdn: ec2amaz-uvredmu.hybrid.cloudera.org
+      ip: 10.84.202.113
+      realm: hybrid.cloudera.org
+      user: administrator
+
+  # aws parameters
+  aws:
+    govCloud: false
+    multiaz: false
+    externalDatabaseSslEnforcementSupported: true
+    region: us-west-2
+    location: us-west-2
+    availabilityZone: us-west-2a
+    verticalScale:
+      volumeType: gp2
+      supported: true
+      datalake:
+        group: master
+        instanceType: m5.8xlarge
+      datahub:
+        group: master
+        instanceType: m5.4xlarge
+      freeipa:
+        group: master
+        instanceType: m5.2xlarge
+    vpcId: vpc-0c55644ba799825a2
+    subnetIds:
+      - subnet-051261563edd66813
+      - subnet-0ee2ba7b5bb2fcc29
+      - subnet-0ac6a804221711fc2
+    publicKeyId: api-e2e-test
+    credential:
+      type: role
+      roleArn:
+      roleArnExtended:
+      accessKeyId:
+      secretKey:
+    instance:
+      types:
+        default: r5.2xlarge
+        datalake:
+          master: r5.2xlarge
+          idbroker: t3.medium
+          custom: m5.4xlarge
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: gp3
+    storageOptimizedInstance:
+      type: m5d.4xlarge
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: gp3
+    arm64Instance:
+      type: m7g.4xlarge
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: gp3
+    baseimage:
+      imageId:
+    dynamoTableName: apitesting
+    cloudstorage:
+      s3:
+        instanceProfile:
+      baseLocation:
+      fileSystemType: S3
+    hybridCloudSecurityGroupID: sg-07a9f68f89069dfc1
+    freeipa:
+      instanceType: m5.large
+      arm64InstanceType: r7gd.large
+      upgrade:
+        single:
+          sourceOs: CENTOS7
+          destinationOs: RHEL8
+          catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+        ha:
+          sourceOs: RHEL8
+          destinationOs: RHEL9
+          catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+      rebuild:
+        imageId: f6782285-4b6b-47d7-a3a4-9066fc7a092e
+        catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-prod-freeipa-image-catalog.json
+        fullbackup: s3://cloudbreak-test-persistent-us-west-2/freeipa_rebuild/full/
+        databackup: s3://cloudbreak-test-persistent-us-west-2/freeipa_rebuild/hourly/
+    diskEncryption:
+      environmentKey:
+      datahubKey:
+    database:
+      customInstanceType: db.m5.xlarge
+      fallbackTestInstanceTypes: db.m5.large,db.m6i.large,db.r5.large
+    embeddedDbUpgradeSourceVersion: 11
+    trust:
+      subnetIds:
+        - subnet-0a7f9d740f5e10cc6
+        - subnet-05bbb3a6c02d0a76a
+      # All traffic from the env VPC and the Active Directory network, SSH/9443 from 10.0.0.0/8; used by HybridTrustTests.testTrustSetupExistingEnv
+      securityGroupId: sg-0188d282e1cbe7c46
+
+  # azure parameters
+  azure:
+    availabilityZone:
+    externalDatabaseSslEnforcementSupported: true
+    region: West US 2
+    location: West US 2
+    verticalScale:
+      volumeType: StandardSSD_LRS
+      supported: true
+      datalake:
+        group: master
+        instanceType: Standard_DS14_v2
+      datahub:
+        group: master
+        instanceType: Standard_D8s_v5
+      freeipa:
+        group: master
+        instanceType: Standard_D8s_v5
+    network:
+      networkId: cloud-daily
+      noPublicIp: true
+      resourceGroupName: cloud-daily
+      subnetIds:
+        - cloud-daily.internal.1.westus2
+        - cloud-daily.internal.0.westus2
+      flexibleServerSubnetIds:
+        - subnet_10_124_116_0-23
+      databasePrivateDnsZoneId: /subscriptions/3ddda1c7-d1f5-4e7b-ac81-0523f483b3b3/resourceGroups/cloud-daily/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com
+    credential:
+      appId:
+      appPassword:
+      subscriptionId:
+      tenantId:
+    instance:
+      types:
+        default: Standard_D16s_v5
+        datalake:
+          master: Standard_E8s_v5
+          idbroker: Standard_D2s_v5
+          custom: Standard_D8s_v5
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: StandardSSD_LRS
+    storageOptimizedInstance:
+      type: Standard_L8s_v2
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: StandardSSD_LRS
+    arm64Instance:
+      type: Standard_E4pds_v5
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: StandardSSD_LRS
+    baseimage:
+      imageId:
+    cloudstorage:
+      accountKey:
+      accountName:
+      baseLocation:
+      fileSystemType: ADLS_GEN_2
+      adlsGen2:
+        assumerIdentity:
+        loggerIdentity:
+      secure: false
+    resourcegroup:
+      usage: SINGLE_WITH_DEDICATED_STORAGE_ACCOUNT
+      name: cb-e2e-westus2-tmp
+    marketplace:
+      sdx:
+        upgrade:
+          imageId: 69d1c57e-155f-49a3-9cbb-e670ab31ae75
+          catalog: https://cloudbreak-imagecatalog.s3.us-west-1.amazonaws.com/v3-mp-cb-image-catalog.json
+      freeipa:
+        image:
+          uuid: 4c9de617-26b6-404c-990d-a8b6578f74e4
+        catalog:
+          url: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-marketplace-freeipa-image-catalog.json
+    freeipa:
+      instanceType: Standard_D8s_v5
+      arm64InstanceType:
+      upgrade:
+        single:
+          sourceOs: CENTOS7
+          destinationOs: RHEL8
+          catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+        ha:
+          sourceOs: RHEL8
+          destinationOs: RHEL9
+          catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+      marketplace:
+        upgrade:
+            imageId: 5cc93573-4bf2-49f3-927b-b12a52f72dba
+            catalog: https://cloudbreak-imagecatalog.s3.us-west-1.amazonaws.com/v3-mp-freeipa-image-catalog.json
+      rebuild:
+        imageId: 8ba83255-e31b-41b9-9d15-a819e9fb95d5
+        catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-prod-freeipa-image-catalog.json
+        fullbackup: abfs://rebuild@cloudbreaktestpersistent.dfs.core.windows.net/full/
+        databackup: abfs://rebuild@cloudbreaktestpersistent.dfs.core.windows.net/hourly/
+    databaseEncryption:
+      encryptionKeyUrl:
+    database:
+      customInstanceType: Standard_E8ds_v5
+      fallbackTestInstanceTypes: Standard_E4ds_v4,Standard_E4ds_v5,Standard_E4s_v3
+    diskEncryption:
+      encryptionKeyUrl:
+      resourceGroupName:
+      managedIdentity:
+    embeddedDbUpgradeSourceVersion: 11
+
+  # gcp parameters
+  gcp:
+    baseimage:
+      imageId:
+    availabilityZone: us-west2-c
+    externalDatabaseSslEnforcementSupported: false
+    region: us-west2
+    location: us-west2
+    verticalScale:
+      volumeType: pd-ssd
+      supported: true
+      datalake:
+        group: master
+        instanceType: n1-standard-32
+      datahub:
+        group: master
+        instanceType: n1-standard-16
+      freeipa:
+        group: master
+        instanceType: n1-standard-16
+    network:
+      sharedProjectId: gcp-eng-network-enterprise
+      networkId: ent-private
+      noPublicIp: true
+      noFirewallRules: true
+      subnetId: private-us-west2
+      subnetIds:
+        - private-us-west2
+    credential:
+      json:
+        base64:
+    instance:
+      types:
+        default: e2-highmem-8
+        datalake:
+          master: e2-highmem-8
+          idbroker: e2-standard-2
+          custom: n2d-standard-8
+      rootVolumeSize: 200
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: pd-balanced
+      hyperDiskInstanceType: n4-highmem-8
+      mixedInstanceType: c3-highmem-8
+      hyperDiskBalanced: hyperdisk-balanced
+      hyperDiskThroughput: hyperdisk-throughput
+    storageOptimizedInstance:
+      type: n2d-highmem-8
+      rootVolumeSize: 200
+      volumeSize: 375
+      volumeCount: 2
+      volumeType: local-ssd
+    securityAccess:
+      knoxSecurityGroup: cloudbreak
+      defaultSecurityGroup: cloudbreak
+    cloudstorage:
+      baseLocation:
+      fileSystemType: GCS
+      gcs:
+        serviceAccountEmail:
+    freeipa:
+      instanceType: e2-standard-2
+      arm64InstanceType:
+      upgrade:
+        single:
+          sourceOs: CENTOS7
+          destinationOs: RHEL8
+          catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+        ha:
+          sourceOs: RHEL8
+          destinationOs: RHEL9
+          catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-freeipa-image-catalog.json
+      rebuild:
+        imageId: 30264fd1-2df6-4624-bb9f-a2c8897492f0
+        catalog: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-prod-freeipa-image-catalog.json
+        fullbackup: gs://cloudbreak-test-persistent/rebuild/full
+        databackup: gs://cloudbreak-test-persistent/rebuild/hourly
+    diskEncryption:
+      environmentKey:
+      datahubKey:
+    embeddedDbUpgradeSourceVersion: 14
+
+  # yarn parameters
+  yarn:
+    defaultBlueprintName: "%s - SDX Light Duty: Apache Hive Metastore, Apache Ranger, Apache Atlas"
+    availabilityZone:
+    region: default
+    location: Frankfurt
+    verticalScale:
+      supported: false
+    credential:
+      endpoint: http://dash.yprod.comops.io
+    instance:
+      cpuCount: 8
+      memory: 32768
+      rootVolumeSize: 200
+      volumeSize: 0
+      volumeCount: 0
+    queue: infrastructure-services
+    networkCidr: 10.140.0.0/16
+    baseimage:
+      imageCatalogUrl: https://cloudbreak-imagecatalog.s3.amazonaws.com/v3-test-cb-image-catalog.json
+      imageId:
+      osType:
+    diskEncryption:
+      environmentKey:
+      datahubKey:
+
+  # mock parameters
+  mock:
+    region: London
+    location: London
+    availabilityZone: london-a
+    vpcId: vpc1
+    networkCidr: 192.168.0.0/16
+    verticalScale:
+      supported: true
+    subnetIds:
+      - net1
+      - net2
+    publicKeyId: publicKeyId
+    internetGateway: "1.1.1.1"
+    credential:
+      type: key
+      roleArn:
+      accessKeyId:
+      secretKey:
+    instance:
+      type: large
+      volumeSize: 100
+      volumeCount: 1
+      volumeType: gp3
+    baseimage:
+      redhat7:
+        imageId: f6e778fc-7f17-4535-9021-515351df3691
+        blueprints:
+          - "%s - Data Engineering: Apache Spark, Apache Hive, Apache Oozie"
+    cloudstorage:
+      s3:
+        instanceProfile: "arn:aws:iam::1234567890:instance-profile/mock.testing.instance.profile"
+      baseLocation: "s3a://mock-test"
+      fileSystemType: S3
+    diskEncryption:
+      environmentKey:
+      datahubKey:
+
+  cleanup:
+      retryCount: 3
+      cleanupBeforeStart: false
+
+  defaultBlueprintName:
+
+  kibana:
+    url: https://logs-dev-7x.sre.cloudera.com/_plugin/kibana/app/discover#/
+    cluster:
+    app:
+
+  splunk:
+    url: https://search.secops-corp.cloudera.com/app/cldr_cdp_app/search
+    index: cldr_mow_nonprod
+    cluster:
+    app:
+
+  authdistributor:
+    host: thunderhead-mock
+
+  meteringingestion:
+    host: thunderhead-mock
+
+  telemetry:
+    remoteWriteUrl:
+
+altus:
+  audit:
+    endpoint: localhost:8982
+    enabled: false
+loadtest:
+  config:
+    numThreads: 40
+    numTenants: 1
+    numEnvironmentsPerTenant: 2
+    numDataHubsPerEnvironment: 2
+    minNodes: 1
+    maxNodes: 5
+    imageCatalogId: f6e778fc-7f17-4535-9021-515351df3691
+
+distroXStopStartScaleTest:
+  config:
+    hostGroup: compute
+    scaleUpTarget: 5
+    scaleDownTarget: 3
+    testingTimes: 3
+    awsScalingTime: 6
+    azureScalingTime: 8
+    gcpScalingTime: 8

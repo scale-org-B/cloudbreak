@@ -1,0 +1,20 @@
+plugins {
+  id 'java-library'
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  implementation project(':secret-rotation-api')
+  implementation project(':maintenance-api')
+  implementation project(':core-api')
+  implementation project(':authorization-common-api')
+  implementation project(":structuredevent-api-cdp")
+  implementation project(':structuredevent-model')
+
+  testImplementation project(path: ':common', configuration: 'tests')
+
+  implementation     group: 'javax.xml.bind',            name: 'jaxb-api',                   version: "$javaxXmlBindJaxbApiVersion"
+}

@@ -1,0 +1,9 @@
+docker_images:
+  cloudbreak-freeipa:
+    image: hortonworks/cloudbreak-freeipa
+    env:
+      govcloud: exclude
+  cloudbreak-freeipa-govcloud:
+    image: hortonworks/cloudbreak-freeipa-govcloud
+    env:
+      govcloud: exclusive

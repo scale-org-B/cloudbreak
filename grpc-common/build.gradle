@@ -1,0 +1,59 @@
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+  }
+  dependencies {
+    classpath "com.google.protobuf:protobuf-gradle-plugin:${protobufPluginVersion}"
+  }
+}
+
+plugins {
+    id "java-library"
+}
+
+apply plugin: 'com.google.protobuf'
+
+dependencies {
+  api project(':common')
+
+  implementation group: 'com.squareup.okhttp',          name: 'okhttp',               version: '2.7.5'
+  implementation group: 'org.slf4j',                    name: 'slf4j-api',            version: "$slf4jApiVersion"
+  implementation group: 'com.google.protobuf',          name: 'protobuf-java',        version: "$protobufVersion"
+
+  implementation ("io.grpc:grpc-all:$grpcVersion") {
+    exclude group: 'org.mockito'
+    exclude group: 'junit', module: 'junit'
+    exclude group: 'com.squareup.okhttp'
+    exclude group: 'org.hamcrest'
+    exclude group: 'io.grpc', module: 'grpc-testing'
+  }
+
+  testImplementation (group: 'org.mockito',  name: 'mockito-core', version: "$mockitoVersion") {
+    exclude group: 'org.hamcrest'
+  }
+}
+
+checkstyle {
+  checkstyleMain.exclude '**/generated/**'
+}
+
+protobuf {
+  protoc {
+    // The version of protoc must match protobuf-java. If you don't depend on
+    // protobuf-java directly, you will be transitively depending on the
+    // protobuf-java version that grpc depends on.
+    artifact = "com.google.protobuf:protoc:$protobufVersion"
+  }
+  plugins {
+    grpc {
+      artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
+    }
+  }
+  generateProtoTasks {
+    all()*.plugins {
+      grpc { option '@generated=omit' }
+    }
+  }
+  generatedFilesBaseDir = "$projectDir/src/generated"
+}

@@ -1,0 +1,85 @@
+server.servlet.context-path: "/as"
+
+management:
+  endpoints:
+    web:
+      base-path: "/"
+      exposure:
+        include: info,health,prometheus,metrics
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    metrics:
+      enabled: true
+      export:
+        prometheus:
+          enabled: true
+    prometheus:
+      enabled: true
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      slo:
+        "[http.server.requests]": "125ms, 250ms, 500ms, 1s, 2s"
+      percentiles:
+        "[http.server.requests]": "0.5, 0.95"
+
+periscope:
+  cert:
+    dir: /certs/
+  cloudbreak.url: http://localhost:9091
+  notification:
+    endpoint: http://localhost:3000/notifications
+  entitlementCheckEnabled: false
+  enabledAutoscaleMonitors:
+    time-monitor:
+      enabled: false
+    load-monitor:
+      enabled: false
+    cluster-status-monitor:
+      enabled: false
+    delete-monitor:
+      enabled: false
+
+db:
+  enabled: false
+
+cb:
+  server:
+    contextPath: "/cb"
+  schema:
+    migration:
+      auto: false
+
+rest:
+  debug: false
+
+cert:
+  validation: true
+  ignorePreValidation: false
+
+spring:
+  freemarker:
+    template-loader-path: classpath:/
+    prefer-file-system-access: false
+  datasource:
+    maxActive: 30
+  config:
+    activate:
+      on-profile: test
+
+
+
+secret:
+  application: as/shared
+  engine: "com.sequenceiq.cloudbreak.service.secret.vault.VaultKvV2Engine"
+
+vault:
+  config.enabled: false
+
+altus:
+  ums:
+    host: localhost
+  audit:
+    enabled: false

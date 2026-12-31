@@ -1,0 +1,3 @@
+filecollector:
+    destination:
+    mode:

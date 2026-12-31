@@ -1,0 +1,9 @@
+docker_images:
+  cloudbreak-externalizedcompute:
+    image: hortonworks/cloudbreak-externalizedcompute
+    env:
+      govcloud: exclude
+  cloudbreak-externalizedcompute-govcloud:
+    image: hortonworks/cloudbreak-externalizedcompute-govcloud
+    env:
+      govcloud: exclusive

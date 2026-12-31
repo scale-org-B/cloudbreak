@@ -1,0 +1,75 @@
+package com.sequenceiq.it.cloudbreak.testcase.e2e.sdx;
+
+import static com.sequenceiq.it.cloudbreak.context.RunningParameter.key;
+
+import java.util.List;
+
+import jakarta.inject.Inject;
+
+import org.testng.annotations.Test;
+
+import com.sequenceiq.cloudbreak.api.endpoint.v4.stacks.response.loadbalancer.LoadBalancerResponse;
+import com.sequenceiq.freeipa.api.v1.freeipa.stack.model.describe.DescribeFreeIpaResponse;
+import com.sequenceiq.it.cloudbreak.assertion.stack.StackAssertion;
+import com.sequenceiq.it.cloudbreak.client.FreeIpaTestClient;
+import com.sequenceiq.it.cloudbreak.client.SdxTestClient;
+import com.sequenceiq.it.cloudbreak.context.Description;
+import com.sequenceiq.it.cloudbreak.context.TestContext;
+import com.sequenceiq.it.cloudbreak.dto.freeipa.FreeIpaTestDto;
+import com.sequenceiq.it.cloudbreak.dto.sdx.SdxTestDto;
+import com.sequenceiq.it.cloudbreak.util.SdxUtil;
+import com.sequenceiq.it.cloudbreak.util.spot.UseSpotInstances;
+import com.sequenceiq.sdx.api.model.SdxClusterStatusResponse;
+
+public class SdxCloudStorageTest extends PreconditionSdxE2ETest {
+
+    @Inject
+    private SdxTestClient sdxTestClient;
+
+    @Inject
+    private FreeIpaTestClient freeIpaTestClient;
+
+    @Inject
+    private SdxUtil sdxUtil;
+
+    @Inject
+    private StackAssertion stackAssertion;
+
+    @Test(dataProvider = TEST_CONTEXT)
+    @UseSpotInstances
+    @Description(
+            given = "there is a running Cloudbreak",
+            when = "a basic Data Lake create request with FreeIPA and DataLake Cloud Storage has been sent",
+            then = "Data Lake should be available along with the created Cloud storage objects"
+    )
+    public void testSDXWithDataLakeAndFreeIpaStorageCanBeCreatedSuccessfully(TestContext testContext) {
+        String sdx = resourcePropertyProvider().getName();
+
+        DescribeFreeIpaResponse describeFreeIpaResponse = testContext.given(FreeIpaTestDto.class)
+                .when(freeIpaTestClient.describe())
+                .getResponse();
+
+        testContext
+                .given(sdx, SdxTestDto.class)
+                .withCloudStorage()
+                .when(sdxTestClient.create(), key(sdx))
+                .await(SdxClusterStatusResponse.RUNNING)
+                .awaitForHealthyInstances()
+                .then((tc, testDto, client) -> {
+                    getCloudFunctionality(tc).cloudStorageListContainerDataLake(getBaseLocation(testDto),
+                            testDto.getResponse().getName(), testDto.getResponse().getStackCrn());
+                    return testDto;
+                })
+                .then((tc, testDto, client) -> {
+                    getCloudFunctionality(tc).cloudStorageListContainerFreeIpa(getBaseLocation(testDto),
+                            describeFreeIpaResponse.getName(), describeFreeIpaResponse.getCrn());
+                    return testDto;
+                })
+                .then((tc, testDto, client) -> {
+                    List<LoadBalancerResponse> loadBalancers = sdxUtil.getLoadbalancers(testDto, client);
+                    stackAssertion.validateLoadBalancerFQDNInTheHosts(testDto, loadBalancers);
+                    return testDto;
+                })
+                .validate();
+    }
+}

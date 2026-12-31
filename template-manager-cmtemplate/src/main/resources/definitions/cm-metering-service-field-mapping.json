@@ -1,0 +1,17 @@
+{
+  "types": [],
+  "features": [
+    {
+      "name": "NIFI",
+      "relatedServices": ["NIFI"]
+    },
+    {
+      "name": "CLO",
+      "relatedServices": ["DLM"]
+    },
+    {
+      "name": "CLO",
+      "relatedServices": ["LAKEHOUSE_OPTIMIZER"]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+import org.ajoberstar.grgit.Grgit
+
+buildscript {
+    repositories {
+        maven { url = "$repoUrl" }
+        maven { url = "$springRepoUrl" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
+    }
+}
+
+plugins {
+    id "maven-publish"
+}
+
+apply plugin: 'org.springframework.boot'
+apply plugin: 'io.spring.dependency-management'
+apply plugin: 'java'
+
+bootRun {
+    systemProperty "spring.profiles.active", System.properties["spring.profiles.active"]
+    systemProperty "spring.config.location", System.properties["spring.config.location"]
+    if (project.hasProperty("jvmArgs")) {
+        jvmArgs += project.jvmArgs.split("\\s+").toList()
+    }
+}
+
+springBoot {
+    mainClass = "com.sequenceiq.thunderhead.MockThunderheadApplication"
+}
+
+bootRun {
+    mainClass = 'com.sequenceiq.thunderhead.MockThunderheadApplication'
+}
+
+bootJar {
+    archiveBaseName = 'mock-thunderhead'
+    archiveFileName = 'mock-thunderhead.jar'
+    manifest {
+        def grgit = Grgit.open(currentDir: project.projectDir)
+        attributes "Implementation-Version": grgit.describe()
+    }
+    //TODO  This could be removed if commercial side will be also on chainguard images
+    requiresUnpack '**/bc*.jar'
+}
+
+publishing {
+    publications {
+        bootJava(MavenPublication) {
+            artifact bootJar
+        }
+    }
+    repositories {
+        maven {
+            url = "$System.env.NEXUS_URL"
+            allowInsecureProtocol = true
+            credentials {
+                username = "$System.env.NEXUS_USER"
+                password = "$System.env.NEXUS_PASSWORD"
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation group: 'org.springframework.boot', name: 'spring-boot-starter', version: "$springBootVersion"
+    implementation group: 'org.springframework.boot', name: 'spring-boot-starter-jersey', version: "$springBootVersion"
+    implementation group: 'org.springframework.boot', name: 'spring-boot-starter-web', version: "$springBootVersion"
+    implementation group: 'org.springframework.boot', name: 'spring-boot-starter-actuator', version: "$springBootVersion"
+    implementation group: 'org.springframework.boot', name: 'spring-boot-starter-data-jpa', version: "$springBootVersion"
+    implementation group: 'org.springframework', name: 'spring-context-support', version: "$springFrameworkVersion"
+    implementation group: 'org.springframework', name: 'spring-aspects', version: "$springFrameworkVersion"
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: "$jacksonVersion"
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: "$jacksonVersion"
+    implementation group: 'org.openapitools',           name: 'jackson-databind-nullable', version: "$jacksonDatabindNullable"
+    implementation group: 'org.apache.commons', name: 'commons-lang3', version: "$apacheCommonsLangVersion"
+    implementation group: 'org.postgresql', name: 'postgresql', version: "$postgreSQLVersion"
+    implementation group: 'com.google.protobuf', name: 'protobuf-java-util', version: "$protobufVersion"
+    implementation group: 'io.jsonwebtoken', name: 'jjwt-api', version: "$jjwtVersion"
+    runtimeOnly group: 'io.jsonwebtoken', name: 'jjwt-impl', version: "$jjwtVersion"
+    runtimeOnly group: 'io.jsonwebtoken', name: 'jjwt-jackson', version: "$jjwtVersion"
+    implementation group: 'org.bouncycastle', name: 'bc-fips', version: "$bouncycastleFipsVersion"
+    implementation group: 'org.bouncycastle', name: 'bcpkix-fips', version: "$bouncycastlePkixFipsVersion"
+    implementation group: 'com.h2database', name: 'h2', version: "$h2databaseVersion"
+
+    testImplementation group: 'org.mockito', name: 'mockito-core', version: "$mockitoVersion"
+    testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: "$springBootVersion"
+    testImplementation group: 'org.assertj', name: 'assertj-core', version: "$assertjVersion"
+    testImplementation project(path: ':common', configuration: 'tests')
+
+    implementation project(':cluster-proxy')
+    implementation project(':secret-engine')
+    implementation project(':auth-connector')
+    implementation(project(':audit-connector')) {
+        transitive = false;
+    }
+    implementation project(':remote-cluster-connector')
+    implementation project(':datalake-dr-connector')
+    implementation project(':cluster-dns-connector')
+    implementation project(':sdx-connector')
+    implementation project(':auth-distributor-connector')
+    implementation project(':notification-connector')
+    implementation project(':metering-connector')
+    implementation project(':environment-public-api-client')
+    implementation project(':servicediscovery-api-client')
+    implementation project(':client-cm')
+}
+
+sourceSets {
+    main {
+        java.srcDirs += "${projectDir}/src/generated/src/main/java"
+    }
+}

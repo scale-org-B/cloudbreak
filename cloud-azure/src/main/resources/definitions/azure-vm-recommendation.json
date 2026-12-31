@@ -1,0 +1,34 @@
+{
+  "master": {
+    "type": "master",
+    "flavor": "Standard_D16s_v3",
+    "cardinality": 1,
+    "volumeType": "MAGNETIC",
+    "volumeCount": 1,
+    "volumeSizeGB": 100
+  },
+  "worker": {
+    "type": "worker",
+    "flavor": "Standard_D8s_v3",
+    "cardinality": 3,
+    "volumeType": "MAGNETIC",
+    "volumeCount": 1,
+    "volumeSizeGB": 100
+  },
+  "broker": {
+    "type": "broker",
+    "flavor": "Standard_D16s_v3",
+    "cardinality": 3,
+    "volumeType": "MAGNETIC",
+    "volumeCount": 1,
+    "volumeSizeGB": 500
+  },
+  "quorum": {
+    "type": "quorum",
+    "flavor": "Standard_D8s_v3",
+    "cardinality": 3,
+    "volumeType": "MAGNETIC",
+    "volumeCount": 1,
+    "volumeSizeGB": 100
+  }
+}

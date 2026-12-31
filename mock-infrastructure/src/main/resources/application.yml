@@ -1,0 +1,100 @@
+server:
+  ssl:
+    enabled: true
+    key-store-type: PKCS12
+    key-store: classpath:keystore/infrastructure-mock.p12
+    key-store-password: password
+    key-alias: infrastructure-mock
+  port: 10090
+spring:
+  http:
+    converters:
+      # Boot 4 moved this out of spring.mvc.converters; Gson auto-config now lives in spring-boot-gson /
+      # spring-boot-http-converter, so the converter and its ordering stay Boot's job (CB-35263).
+      preferred-json-mapper: gson
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+        add-mappings: false
+management:
+  endpoints:
+    web:
+      base-path: "/"
+      exposure:
+        include: info,health,prometheus
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    metrics:
+      enabled: true
+      export:
+        prometheus:
+          enabled: true
+    prometheus:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+mock:
+  experiences:
+    liftie:
+      createDummyCluster: false
+    dwx:
+      createDummyCluster: false
+  config:
+    testMode: REGULAR
+    yarnRecommendationInterval: 10-15
+    loadTestConfig:
+      "[/**/cm/version]":
+        delay: 1
+        errorRate: 1
+      "[/**/resourcemanager/**/cluster/scaling]":
+        delay: 10-15
+        errorRate: 1
+      "[/**/hosts]":
+        delay: 1-2
+        errorRate: 1
+      "[/**/hosts/**/enterMaintenanceMode]":
+        delay: 1-2
+        errorRate: 1
+      "[/**/cm/service/roleTypes]":
+        delay: 1
+        errorRate: 1
+      "[/**/spi/add_instance]":
+        delay: 45-60
+        errorRate: 1
+      "[/**/cm/service/commands/start]":
+        delay: 1-2
+        errorRate: 1
+      "[/**/clusters/**/services/yarn/roles]":
+        delay: 1-2
+        errorRate: 1
+      "[/**/spi/start_instances]":
+        delay: 10-15
+        errorRate: 1
+      "[/**/spi/cloud_instance_statuses]":
+        delay: 1
+        errorRate: 1
+      "[/**/cm/service/roles]":
+        delay: 1-2
+        errorRate: 1
+      "[/**/spi/stop_instances]":
+        delay: 60-90
+        errorRate: 1
+      "[/**/spi/cloud_metadata_statuses]":
+        delay: 2
+        errorRate: 1
+      "[/**/cm/commands/hostsRecommissionAndExitMaintenanceMode]":
+        delay: 3-5
+        errorRate: 1
+      "[/**/cm/commands/hostsDecommission]":
+        delay: 2-3
+        errorRate: 1
+    badClustersConfig:
+      numBadClusters: 1
+      urisForLongDelay: /**/cm/version,/**/resourcemanager/**/cluster/scaling
+      longDelayInSecs: 30

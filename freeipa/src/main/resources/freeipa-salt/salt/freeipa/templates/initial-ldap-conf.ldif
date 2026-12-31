@@ -1,0 +1,42 @@
+{%- set os = salt['grains.get']('os') %}
+{%- set osMajorRelease = salt['grains.get']('osmajorrelease') | int %}
+dn: cn=config,cn=ldbm database,cn=plugins,cn=config
+changetype: modify
+replace: nsslapd-db-locks
+nsslapd-db-locks: 200000
+
+
+dn: cn=config,cn=ldbm database,cn=plugins,cn=config
+changetype: modify
+replace: nsslapd-db-deadlock-policy
+nsslapd-db-deadlock-policy: 6
+
+{% if os == 'RedHat' and (osMajorRelease == 8 or osMajorRelease == 9) %}
+dn: cn=bdb,cn=config,cn=ldbm database,cn=plugins,cn=config
+changetype: modify
+replace: nsslapd-db-deadlock-policy
+nsslapd-db-deadlock-policy: 6
+
+
+dn: cn=bdb,cn=config,cn=ldbm database,cn=plugins,cn=config
+changetype: modify
+replace: nsslapd-db-locks
+nsslapd-db-locks: 200000
+{% endif %}
+
+dn: cn=config
+changetype: modify
+replace: nsslapd-sizelimit
+nsslapd-sizelimit: 30000
+
+
+dn: cn=config
+changetype: modify
+replace: nsslapd-allow-anonymous-access
+nsslapd-allow-anonymous-access: rootdse
+
+
+dn: dc={{ pillar['freeipa']['domain']  | replace(".", ",dc=") }}
+changetype: modify
+add: aci
+aci: (targetattr="cn||objectClass||nsDS5ReplicaHost||nsds5replicaLastUpdateEnd||nsds5replicaLastUpdateStatus")(targetfilter="(|(objectclass=nsds5replicationagreement)(objectclass=nsDSWindowsReplicationAgreement))")(version 3.0; aci "permission:Read Replication Agreements"; allow (read, search, compare) groupdn = "ldap:///anyone";)

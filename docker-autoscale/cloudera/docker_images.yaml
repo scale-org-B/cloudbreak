@@ -1,0 +1,9 @@
+docker_images:
+  cloudbreak-autoscale:
+    image: hortonworks/cloudbreak-autoscale
+    env:
+      govcloud: exclude
+  cloudbreak-autoscale-govcloud:
+    image: hortonworks/cloudbreak-autoscale-govcloud
+    env:
+      govcloud: exclusive

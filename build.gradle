@@ -1,0 +1,543 @@
+import groovy.json.JsonSlurper
+import org.ajoberstar.grgit.Grgit
+
+buildscript {
+  apply from: 'dependencies.gradle'
+
+  configurations.configureEach {
+    resolutionStrategy {
+      force "com.fasterxml.jackson:jackson-bom:$jacksonVersion"
+    }
+  }
+
+  repositories {
+    maven {
+      url = "$repoUrl"
+      allowInsecureProtocol = true
+    }
+    mavenCentral()
+    maven {
+      url "https://plugins.gradle.org/m2/"
+    }
+  }
+  dependencies {
+    classpath 'org.ajoberstar.grgit:grgit-gradle:5.3.3'
+  }
+}
+
+plugins {
+  id "org.ajoberstar.grgit" version "5.3.3"
+  id "com.github.spotbugs" version "6.5.15"
+  id "com.adarshr.test-logger" version "4.0.0"
+  id "com.netflix.nebula.resolution-rules" version "13.4.0"
+  id 'com.diffplug.spotless' version '8.12.0'
+  id 'com.autonomousapps.dependency-analysis' version '3.21.0' apply false
+}
+
+// Dependency analysis (buildHealth, projectHealth, reason) is only applied when one of its tasks is requested,
+// so regular builds are not affected. Usage: ./gradlew buildHealth | ./gradlew :core:projectHealth | ./gradlew :core:reason --id <group:artifact>
+def dependencyAnalysisRequested = gradle.startParameter.taskNames.any { taskName ->
+  ['buildHealth', 'projectHealth', 'reason'].any { taskName == it || taskName.endsWith(":$it") }
+}
+
+def cmPrivateRepoUser = System.getenv("CM_PRIVATE_REPO_USER") ?: "$defaultCmPrivateRepoUser"
+def cmPrivateRepoPassword = System.getenv("CM_PRIVATE_REPO_PASSWORD") ?: "$defaultCmPrivateRepoPassword"
+
+def springBootApps() {
+  subprojects.findAll { subproject -> subproject.plugins.hasPlugin('org.springframework.boot') }
+}
+
+def excludeSupersededArtifacts(configuration) {
+  // Jackson 3 only ever arrives transitively, through spring-boot-starter-web ->
+  // spring-boot-starter-jackson -> spring-boot-jackson. We never asked for it: Jackson 2 is pinned in
+  // dependencies.gradle and no source in this repo imports tools.jackson. Keeping both on the
+  // classpath is what causes trouble, because Framework 7 prefers Jackson 3 whenever it is present -
+  // HttpMessageConverters.forClient().registerDefaults() tests JACKSON_PRESENT before
+  // JACKSON_2_PRESENT - so any plain new RestTemplate() silently parses with a different library, and
+  // different defaults, than the rest of the service. Boot's Jackson 2 support is unaffected:
+  // spring-boot-jackson2 is a separate module depending only on Jackson 2 artifacts, so ObjectMapper
+  // auto-configuration still applies. See CB-36130.
+  configuration.exclude group: 'tools.jackson.core', module: 'jackson-databind'
+  configuration.exclude group: 'org.slf4j', module: 'slf4j-log4j12'
+  configuration.exclude group: 'com.google.guava', module: 'guava-jdk5'
+  configuration.exclude group: 'org.hamcrest', module: 'hamcrest-library'
+  configuration.exclude group: 'org.hamcrest', module: 'hamcrest-core'
+  configuration.exclude group: 'org.hamcrest', module: 'hamcrest-all'
+  configuration.exclude group: 'com.zaxxer', module: 'HikariCP-java7'
+}
+
+def env = project.hasProperty('env') ? project.getProperty('env') : 'local'
+// spring dependeny management override, if you remove silent errors can happen
+ext['junit-jupiter.version'] = "$junitJupiterVersion"
+
+allprojects {
+
+  repositories {
+    maven {
+      url = "$repoUrl"
+      allowInsecureProtocol = true
+    }
+  }
+
+  apply plugin: 'idea'
+  apply plugin: 'eclipse'
+  apply plugin: 'com.netflix.nebula.resolution-rules'
+  if (dependencyAnalysisRequested) {
+    apply plugin: 'com.autonomousapps.dependency-analysis'
+  }
+
+  group = 'com.sequenceiq'
+
+  configurations {
+    testRuntime {
+      exclude group: "org.springframework.cloud"
+    }
+  }
+
+  // override Spring Dependencies
+  ext['commons-codec.version'] = commonsCodecVersion
+  ext['hibernate.version'] = hibernateCoreVersion
+  ext['hibernate-validator.version'] = hibernateValidatorVersion
+  // Deliberately ahead of the BOM's 2.4.240, which breaks Hibernate 7 enum check constraints (CB-35263).
+  ext['h2.version'] = h2databaseVersion
+  // Jackson 2 is jackson-2-bom.version; jackson-bom.version is Jackson 3. Do not swap them - it makes the
+  // BOM unresolvable and silently strips every Boot-managed version (CB-35263).
+  ext['jackson-2-bom.version'] = jacksonVersion
+  ext['snakeyaml.version'] = snakeYamlVersion
+  ext['spring-framework.version'] = springFrameworkVersion
+  ext['reactor-bom.version'] = reactorBomVersion
+  ext['jersey.version'] = jerseyCoreVersion
+  ext['logback.version'] = logbackVersion
+  ext['mockito.version'] = mockitoVersion
+  ext['quartz.version'] = quartzVersion
+  ext['opentelemetry.version'] = openTelemetryVersion
+  ext['httpclient5.version'] = httpClientVersion
+  ext['httpcore5.version'] = httpCoreVersion
+  ext['log4j2.version'] = log4jVersion
+  ext['tomcat.version'] = tomcatVersion
+  ext['freemarker.version'] = freemarkerVersion
+
+  // override AWS SDK Depenendencies
+  ext['netty.version'] = nettyVersion
+
+  nebulaResolutionRules {
+    include = ['forbidden-dependencies']
+  }
+
+  dependencies {
+    resolutionRules files('forbidden-dependencies.json')
+  }
+
+  configurations {
+    all {
+      resolutionStrategy {
+        force 'commons-collections:commons-collections:3.2.2'
+        force "xerces:xercesImpl:$xerces"
+        force "io.netty:netty-codec-http2:$nettyVersion"
+        force "io.netty:netty-handler-proxy:$nettyVersion"
+        force "commons-beanutils:commons-beanutils:$commonsBeanutilsVersion"
+        force "commons-codec:commons-codec:$commonsCodecVersion"
+        force "commons-codec:commons-codec:$commonsCodecVersion"
+        force "com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:$jacksonVersion"
+        force "com.fasterxml.jackson.core:jackson-databind:$jacksonVersion"
+        force "org.codehaus.jackson:jackson-jaxrs:1.9.14-MULE-002"
+        force "org.codehaus.jackson:jackson-mapper-asl:1.9.14-MULE-002"
+        force "org.codehaus.jackson:jackson-core-asl:1.9.14-MULE-002"
+        force "org.codehaus.jackson:jackson-xc:1.9.14-MULE-002"
+        force "org.testng:testng:$testNgVersion"
+        force "org.springframework:spring-messaging:$springFrameworkVersion"
+        force "org.ow2.asm:asm:9.11.1"
+        force "com.google.protobuf:protobuf-java:$protobufVersion"
+        force "com.google.guava:guava:$guavaVersion"
+        force "com.google.http-client:google-http-client:$googleHttpClientVersion"
+        force "com.fasterxml.jackson.dataformat:jackson-dataformat-xml:$jacksonVersion"
+        force "ch.qos.logback:logback-classic:$logbackVersion"
+        force "ch.qos.logback:logback-core:$logbackVersion"
+        force "org.slf4j:slf4j-api:$slf4jApiVersion"
+        force "org.apache.logging.log4j:log4j-to-slf4j:$log4jVersion"
+        force "org.quartz-scheduler:quartz:$quartzVersion"
+        force "io.projectreactor.netty:reactor-netty-http:$reactorNettyHttp"
+        force "io.opentelemetry:opentelemetry-api:$openTelemetryVersion"
+        force "io.opentelemetry:opentelemetry-sdk:$openTelemetryVersion"
+        force "org.apache.tomcat.embed:tomcat-embed-core:$tomcatVersion"
+        force "org.apache.tomcat.embed:tomcat-embed-websocket:$tomcatVersion"
+        force "org.apache.tomcat.embed:tomcat-embed-el:$tomcatVersion"
+      }
+    }
+  }
+}
+
+subprojects {
+  apply plugin: 'java'
+  apply plugin: 'checkstyle'
+  apply plugin: 'com.github.spotbugs'
+  apply plugin: 'jacoco'
+  apply plugin: 'com.adarshr.test-logger'
+  //apply plugin: org.sonarqube.gradle.SonarQubePlugin
+
+  java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+      languageVersion = JavaLanguageVersion.of(21)
+    }
+  }
+
+  afterEvaluate { project ->
+    if (project.plugins.hasPlugin('java')) {
+      project.dependencies {
+        annotationProcessor "org.hibernate.validator:hibernate-validator-annotation-processor:${hibernateValidatorVersion}"
+      }
+    }
+  }
+
+  configurations {
+    deployerJars
+  }
+
+  configurations.configureEach { excludeSupersededArtifacts(it) }
+
+  dependencies {
+    checkstyle('com.puppycrawl.tools:checkstyle:14.3.0')
+    deployerJars("org.springframework.build.aws:org.springframework.build.aws.maven:3.1.0.RELEASE")
+    testImplementation group: 'org.mockito',               name: 'mockito-junit-jupiter',          version: "$mockitoVersion"
+    testImplementation group: 'org.junit.jupiter',         name: 'junit-jupiter',                  version: "$junitJupiterVersion"
+    testImplementation group: 'org.junit.jupiter',         name: 'junit-jupiter-engine',           version: "$junitJupiterVersion"
+    testImplementation group: 'org.junit.jupiter',         name: 'junit-jupiter-params',           version: "$junitJupiterVersion"
+    testRuntimeOnly    group: 'org.junit.platform',        name: 'junit-platform-launcher'
+  }
+
+  spotbugs {
+    toolVersion = "4.8.3"
+    excludeFilter = file("$rootProject.projectDir/config/spotbugs/excludeFilter.xml")
+    effort = com.github.spotbugs.snom.Effort.MIN
+    ignoreFailures = false
+    showProgress = true
+    onlyAnalyze = [ 'com.sequenceiq.cloudbreak.*' ]
+    maxHeapSize = '4g'
+  }
+
+  jacoco {
+    toolVersion = "0.8.11"
+    reportsDirectory = file("$buildDir/reports/jacoco")
+  }
+
+  jacocoTestReport {
+    reports {
+      // CI's coverage gate (add_coverage_to_pr / jacoco-report action) consumes only the XML.
+      // Generating CSV + HTML for every module on the PR runner is pure report-task overhead
+      // there, so emit XML-only under -Penv=jenkins while keeping the browsable HTML/CSV locally.
+      boolean ciBuild = project.findProperty('env') == 'jenkins'
+      xml.required = true
+      csv.required = !ciBuild
+      html.required = !ciBuild
+    }
+    afterEvaluate {
+      classDirectories.from = files(classDirectories.files.collect {
+        fileTree(
+                dir: it,
+                exclude: [
+                        '**/converter/mapper/**',
+                        '**/it/**',
+                        '**/api/**',
+                        '**/endpoint/**',
+                        '**/domain/**',
+                        '**/**Config**.class',
+                        '**/**Entry**.class',
+                        '*.json',
+                        '*.yaml',
+                        '*.yml',
+                        '*.ftl'
+                ]
+        )
+      })
+    }
+    dependsOn processResources
+    dependsOn compileJava
+  }
+
+  test {
+    minHeapSize = "512m"
+    maxHeapSize = "1g"
+    jvmArgs += ['--add-opens','java.base/java.util.concurrent=ALL-UNNAMED',
+                '-XX:+EnableDynamicAgentLoading']
+    useJUnitPlatform()
+    testlogger {
+      showSummary false
+      showStandardStreams false
+    }
+    testLogging {
+      events "FAILED"
+      showStandardStreams false
+      events = ["failed", "skipped"]
+    }
+    jacoco {
+      destinationFile = file("$buildDir/jacoco/jacocoTest.exec")
+      classDumpDir = file("$buildDir/jacoco/classpathdumps")
+    }
+    failFast = true
+    finalizedBy jacocoTestReport
+  }
+
+  tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
+    reports {
+      xml.enabled = false
+      html.enabled = true
+    }
+  }
+
+  tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add("-parameters")
+  }
+
+  checkstyle {
+    toolVersion = "10.12.7"
+  }
+
+  checkstyleMain {
+    ignoreFailures = false
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    configDirectory = rootProject.file("config/checkstyle")
+    minHeapSize = "200m"
+    maxHeapSize = "4g"
+  }
+
+  checkstyleTest {
+    ignoreFailures = false
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+    minHeapSize = "200m"
+    maxHeapSize = "4g"
+  }
+
+  test {
+    testLogging {
+      events "FAILED"
+      showStandardStreams false
+      events = ["failed", "skipped"]
+    }
+    failFast = true
+    finalizedBy jacocoTestReport
+  }
+
+  task allDeps(type: DependencyReportTask) {}
+
+  task status {
+    doLast {
+      println grgit.status()
+    }
+  }
+
+  repositories {
+    maven {
+      url = "$repoUrl"
+      allowInsecureProtocol = true
+    }
+    mavenCentral()
+    maven { url "https://cloudbreak-maven.s3.amazonaws.com/releases" }
+    maven { url "https://repo.spring.io/release" }
+    maven { url "https://plugins.gradle.org/m2/" }
+  }
+
+  eclipse {
+    classpath {
+      file.whenMerged {
+        cp -> if (project.hasProperty('protobuf')) {
+          cp.entries = cp.entries.findAll { element -> !element.getPath().startsWith('src/generated')}
+          cp.entries.addAll(
+            [
+              new org.gradle.plugins.ide.eclipse.model.SourceFolder('src/generated/main/java', null),
+              new org.gradle.plugins.ide.eclipse.model.SourceFolder('src/generated/main/grpc', null)
+            ]
+          )
+        }
+      }
+    }
+  }
+
+  task('buildInfo', type: BuildInfoTask, dependsOn: processResources)
+
+  project.tasks.register("cleanOut") {
+    group = "custom"
+    description = "Cleans the 'out' directory in each submodule"
+    doLast {
+      delete("out")
+    }
+  }
+
+  project.tasks.register("rebuildOutResources") {
+    group = "custom"
+    description = "Cleans and rebuilds 'out/production/resources' directory in each submodule"
+
+    doLast {
+      var outResourcesDir = file("out/production/resources")
+      delete(outResourcesDir)
+
+      var srcResourcesDir = file("src/main/resources")
+      if (srcResourcesDir.exists()) {
+        outResourcesDir.mkdirs()
+        copy {
+          from(srcResourcesDir)
+          into(outResourcesDir)
+        }
+      }
+    }
+  }
+
+  afterEvaluate { Project project ->
+    if (project.name in [
+            'core',
+            'autoscale',
+            'freeipa',
+            'redbeams',
+            'environment',
+            'datalake',
+            'externalized-compute',
+            'environment-remote',
+            'maintenance',
+            'integration-test',
+            'mock-infrastructure',
+            'mock-thunderhead'] && project.plugins.hasPlugin('org.springframework.boot')) {
+      buildInfo.configure {
+        destination = file("$project.buildDir")
+        basename = project.bootJar.archiveBaseName.get()
+        buildVersion = project.version
+      }
+    }
+    if (project.name in ['freeipa-client']) {
+      buildInfo.configure {
+        destination = file("$project.buildDir")
+        basename = project.jar.archiveBaseName.get()
+        buildVersion = project.version
+        version = project.version
+      }
+    }
+  }
+
+  compileJava {
+    dependsOn buildInfo
+  }
+
+  task execute(type: JavaExec) {
+    if (project.hasProperty('mainClassValue')) {
+      mainClass = mainClassValue
+      classpath = sourceSets.main.runtimeClasspath
+    }
+  }
+
+  tasks.register('dependencyInsightSpecific', DependencyInsightReportTask) {
+    description = 'Run dependencyInsight on this module for the specified dependency'
+    group = 'help'
+
+    def dependency = project.findProperty('dependency')
+    def configuration = project.findProperty('configuration') ?: 'compileClasspath'
+
+    if (!dependency) {
+      throw new GradleException('Please specify dependency: -Pdependency=<dep-name>')
+    }
+
+    def configObj = project.configurations.findByName(configuration)
+    if (configObj == null) {
+      throw new GradleException("Configuration '$configuration' not found in project ${project.name}")
+    }
+
+    showingAllVariants = false
+    setDependencySpec { it.requested.toString().contains(dependency) }
+    setConfiguration(configObj)
+    setShowSinglePathToDependency(true)
+  }
+}
+
+tasks.register('allDependencyInsightSpecific') {
+  description = 'Run dependencyInsightSpecific on all subprojects for the specified dependency'
+  group = 'help'
+  dependsOn subprojects.collect { it.tasks.named('dependencyInsightSpecific') }
+}
+
+class BuildInfoTask extends DefaultTask {
+  @Internal
+  File destination
+
+  @Internal
+  String basename
+
+  @Internal
+  String buildVersion
+
+  @TaskAction
+  def writeBuildInfo() {
+    if (basename != null && !basename.empty) {
+      println "buildVersion: " + buildVersion
+      println "basename: " + basename
+      println "build destination: " + destination
+      List<File> applicationDestinations = []
+
+      applicationDestinations += project.file("out/production/resources")
+      applicationDestinations += new File(destination.toString() + "/resources/main")
+
+      destination.mkdirs()
+
+      // if using dev environment this condition is true
+      if (buildVersion.contains("+") || buildVersion == "unspecified") {
+        def grgit = Grgit.open(currentDir: project.projectDir)
+        buildVersion = grgit.describe(tags: true)
+        println "buildVersion from git: " + buildVersion
+      }
+      String activeProfile = determineActiveProfile()
+      println "selected profile based on version: " + activeProfile
+      new File(destination, "build.info").withWriter { out ->
+        [
+                "ARTIFACT_BASENAME=" + basename,
+                "ARTIFACT_VERSION=" + buildVersion,
+        ].each { out.println it }
+      }
+      applicationDestinations.each {
+        it.mkdirs()
+        new File(it, "application.properties").withWriter { out ->
+          [
+                  "info.app.name=" + basename,
+                  "info.app.version=" + buildVersion,
+                  "spring.profiles.active=" + activeProfile
+          ].each { out.println it }
+        }
+      }
+      def propertiesFile = destination.toString() + "/resources/main/application.properties"
+      String fileContents = new File(propertiesFile).text
+      println "Content of $propertiesFile:\n" + fileContents
+    } else {
+      println "no build info is needed for this module"
+    }
+  }
+
+  private String determineActiveProfile() {
+    String activeProfile = "dev"
+    if (buildVersion.contains("dev") || buildVersion.equals("unspecified")) {
+      activeProfile = "dev"
+    } else if (buildVersion.contains("rc")) {
+      activeProfile = "rc"
+    } else if (buildVersion.contains("-b")) {
+      activeProfile = determineProfileBasedOnGbnVersion()
+    } else {
+      activeProfile = "prod"
+    }
+    return activeProfile
+  }
+
+  private String determineProfileBasedOnGbnVersion() {
+    String activeProfile = "dev"
+    try {
+      def masterReleaseVersionResp = new URL('http://release.eng.cloudera.com/hwre-api/getreleaseversion?stack=CB&releaseline=master')
+              .getText('utf-8', connectTimeout: 5000, readTimeout: 5000)
+      def json = new JsonSlurper().parseText(masterReleaseVersionResp)
+      println "determine GBN version on master branch:" + json.version
+      String latestVersionOnMaster = json.version
+      if (buildVersion.startsWith(latestVersionOnMaster)) {
+        activeProfile = "dev"
+      } else {
+        activeProfile = "dev"
+      }
+    } catch (Exception ex) {
+      println "Could not query version of master branch from http://release.eng.cloudera.com, falling back to 'dev' profile!"
+    }
+    return activeProfile
+  }
+}

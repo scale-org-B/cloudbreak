@@ -1,0 +1,62 @@
+{%- from 'telemetry/settings.sls' import telemetry with context %}
+{%- from 'monitoring/settings.sls' import monitoring with context %}
+{%- set instance_name = salt['grains.get']('fqdn') %}
+{%- if telemetry.platform in ["AWS", "AZURE", "GCP"] %}
+  {%- set get_instance_cmd = "python3 /opt/salt/scripts/instanceid_retriever.py " +  telemetry.platform %}
+  {%- set instance_cmd_output = salt.cmd.run(get_instance_cmd) %}
+  {%- if instance_cmd_output %}
+    {%- set instance_name = instance_cmd_output %}
+  {%- endif %}
+{%- endif %}
+port: {{ monitoring.requestSignerPort }}
+endpoint: "{{ monitoring.remoteWriteUrl }}"
+credential:
+  file: "/opt/cdp-request-signer/conf/monitoring_credential"
+  profile: dbus
+  access_key_name: monitoring_access_key_id
+  secret_key_name: monitoring_access_secret_key
+  sign_algorithm_name: monitoring_access_secret_key_algo
+sign:
+  auth_header_name: "x-altus-auth"
+  date_header_name: "x-altus-date"
+  msg_header_name: "x-altus-msg"
+  token_header_name: "x-altus-token"
+  token_date_file: "/opt/cdp-request-signer/conf/token_exp"
+  token_validity_min: {{ monitoring.requestSignerTokenValidityMin }}
+  use_token_header: {{ monitoring.requestSignerUseToken }}
+  use_msg_header: true
+  resource_crn_header: "{{ telemetry.clusterCrn }}"
+  instance_header: "{{ instance_name }}"
+client:
+  dump: false
+tls:
+  key: "/opt/cdp-request-signer/conf/request-signer.key"
+  cert: "/opt/cdp-request-signer/conf/request-signer.crt"
+  {# Configuring the list of ciphersuites used is only available from version 1.3.7 onwards.
+  Supported ciphersuites are listed in https://github.infra.cloudera.com/thunderhead/cdp-infra-tools/blob/master/cdp-request-signer/src/main/resources/proxy/models.go #}
+  cipher_suites:
+    - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+    - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+    - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+    - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+    - TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
+    - TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
+    - TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA
+    - TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
+auth:
+  username: "{{ monitoring.requestSignerUser }}"
+  password: "{{ monitoring.localPassword }}"
+logger:
+  level: debug
+  file: true
+{%- if telemetry.proxyUrl %}
+proxy:
+{%- if monitoring.remoteWriteUrl.startswith('https://') %}
+  https_proxy: "{{ telemetry.proxyUrl }}"
+{%- else %}
+  http_proxy: "{{ telemetry.proxyUrl }}"
+{%- endif %}
+{%- if telemetry.noProxyHosts %}
+  no_proxy: "{{ telemetry.noProxyHosts }}"
+{%- endif %}
+{%- endif %}

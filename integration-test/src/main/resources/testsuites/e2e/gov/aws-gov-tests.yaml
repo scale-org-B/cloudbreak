@@ -1,0 +1,20 @@
+name: "aws-gov-tests"
+tests:
+  - name: "aws_gov_tests"
+    excludedGroups: [ azure_singlerg ]
+    classes:
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaScalingTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXEncryptedVolumeTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXRepairTests
+        excludedMethods:
+          - testSecretRotationAndMasterRepairWithTerminatedInstancesAwsNative
+          - testSecretRotationAndMasterRepairWithTerminatedInstancesAws
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxImagesTests
+        excludedMethods:
+          - testSDXWithBaseImageCanBeCreatedSuccessfully
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxSecurityTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxRecipeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.InternalSdxRepairWithRecipeTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.gov.SecretEncryptionTests
+        excludedMethods:
+          - testSecretRotationWithSecretEncryption

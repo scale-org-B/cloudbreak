@@ -1,0 +1,27 @@
+apply plugin: 'com.google.protobuf'
+apply plugin: 'java-library'
+
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+  }
+  dependencies {
+    classpath "com.google.protobuf:protobuf-gradle-plugin:${protobufPluginVersion}"
+  }
+}
+
+dependencies {
+  implementation project(':grpc-common')
+
+  implementation     group: 'org.springframework.boot',            name: 'spring-boot-starter-jersey',     version: "$springBootVersion"
+  implementation     group: 'net.bytebuddy',                       name: 'byte-buddy',                     version: '1.18.14-jdk5'
+  implementation     group: 'com.google.protobuf',                 name: 'protobuf-java-util', version: "$protobufVersion"
+
+  implementation ("io.grpc:grpc-all:$grpcVersion") {
+    exclude group: 'org.mockito'
+    exclude group: 'junit', module: 'junit'
+  }
+  testImplementation group: 'org.assertj',                         name: 'assertj-core',                   version: "$assertjVersion"
+  testImplementation group: 'org.mockito',                         name: 'mockito-core',                   version: "$mockitoVersion"
+}

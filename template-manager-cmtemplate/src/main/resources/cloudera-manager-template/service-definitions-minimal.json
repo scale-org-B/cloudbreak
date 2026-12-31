@@ -1,0 +1,659 @@
+{
+  "services": [
+    {
+      "name": "OOZIE",
+      "displayName": "Oozie",
+      "componentNameInParcel": "oozie",
+      "components": [
+        {
+          "name": "OOZIE_CLIENT",
+          "groups": ["compute", "worker"],
+          "base": true
+        },
+        {
+          "name": "OOZIE_SERVER",
+          "groups": ["master", "worker"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "SPARK_ON_YARN", "HIVE"]
+    },
+    {
+      "name": "TEZ",
+      "displayName": "Tez",
+      "componentNameInParcel": "tez",
+      "components": [
+        {
+          "name": "TEZ",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "HIVE"]
+    },
+    {
+      "name": "HUE",
+      "displayName": "Hue",
+      "componentNameInParcel": "hue",
+      "components": [
+        {
+          "name": "HUE_SERVER",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "HUE_LOAD_BALANCER",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "HIVE", "OOZIE"]
+    },
+    {
+      "name": "HIVE_ON_TEZ",
+      "displayName": "Hive on Tez",
+      "componentNameInParcel": "tez",
+      "components": [
+        {
+          "name": "HIVE_ON_TEZ",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "HIVE", "TEZ"]
+    },
+    {
+      "name": "LIVY",
+      "displayName": "Livy",
+      "componentNameInParcel": "spark",
+      "components": [
+      ],
+      "dependencies": ["SPARK_ON_YARN"]
+    },
+    {
+      "name": "LIVY_SERVER_FOR_SPARK3",
+      "displayName": "Livy for Spark 3",
+      "componentNameInParcel": "spark3",
+      "components": [
+      ],
+      "dependencies": ["SPARK3_ON_YARN"]
+    },
+    {
+      "name": "LIVY_FOR_SPARK3",
+      "displayName": "Livy for Spark 3",
+      "componentNameInParcel": "spark3",
+      "components": [
+      ],
+      "dependencies": ["SPARK3_ON_YARN"]
+    },
+    {
+      "name": "LIVY_FOR_SPARK4",
+      "displayName": "Livy for Spark 4",
+      "componentNameInParcel": "spark4",
+      "components": [
+      ],
+      "dependencies": ["SPARK4_ON_YARN"]
+    },
+    {
+      "name": "ZEPPELIN",
+      "displayName": "Zeppelin",
+      "componentNameInParcel": "zeppelin",
+      "components": [
+      ],
+      "dependencies": ["SPARK_ON_YARN"]
+    },
+    {
+      "name": "HDFS",
+      "displayName": "Hdfs",
+      "componentNameInParcel": "hadoop-hdfs",
+      "components": [
+        {
+          "name": "BALANCER",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "GATEWAY",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "JOURNALNODE",
+          "groups": ["master", "worker"],
+          "base" : true
+        },
+        {
+          "name": "FAILOVERCONTROLLER",
+          "groups": ["master", "worker"],
+          "base" : true
+        },
+        {
+          "name": "HTTPFS",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "NFSGATEWAY",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "NAMENODE",
+          "groups": ["master"]
+        },
+        {
+          "name": "SECONDARYNAMENODE",
+          "groups": ["master"]
+        },
+        {
+          "name": "DATANODE",
+          "groups": ["worker"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER"]
+    },
+    {
+      "name": "HIVE",
+      "displayName": "Hive",
+      "componentNameInParcel": "hive",
+      "components": [
+        {
+          "name": "HIVEMETASTORE",
+          "groups": ["master", "worker"],
+          "base" : true
+        },
+        {
+          "name": "HIVESERVER2",
+          "groups": ["master", "worker"],
+          "base" : true
+        },
+        {
+          "name": "GATEWAY",
+          "groups": ["master", "worker", "compute"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "YARN", "SPARK_ON_YARN", "HBASE"]
+    },
+    {
+      "name": "ZOOKEEPER",
+      "displayName": "ZooKeeper",
+      "componentNameInParcel": "zookeeper",
+      "components": [
+        {
+          "name": "SERVER",
+          "groups": ["master"],
+          "base" : true
+        }
+      ]
+    },
+    {
+      "name": "HBASE",
+      "displayName": "HBase",
+      "componentNameInParcel": "hbase",
+      "components": [
+        {
+          "name": "GATEWAY",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "MASTER",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "REGIONSERVER",
+          "groups": ["worker", "compute"],
+          "base" : true
+        },
+        {
+          "name": "HBASETHRIFTSERVER",
+          "groups": ["worker", "compute"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS"]
+    },
+    {
+      "name": "YARN",
+      "displayName": "Yarn",
+      "componentNameInParcel": "hadoop-yarn",
+      "components": [
+        {
+          "name": "JOBHISTORY",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "RESOURCEMANAGER",
+          "groups": ["master"]
+        },
+        {
+          "name": "GATEWAY",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "NODEMANAGER",
+          "groups": ["worker", "compute"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS"]
+    },
+    {
+      "name": "SPARK_ON_YARN",
+      "displayName": "Spark",
+      "componentNameInParcel": "spark",
+      "components": [
+        {
+          "name": "GATEWAY",
+          "groups": ["master", "worker", "compute"],
+          "base" : true
+        },
+        {
+          "name": "SPARK_YARN_HISTORY_SERVER",
+          "groups": ["master"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["YARN", "HBASE"]
+    },
+    {
+      "name": "SPARK3_ON_YARN",
+      "displayName": "Spark 3",
+      "componentNameInParcel": "spark3",
+      "components": [
+        {
+          "name": "GATEWAY",
+          "groups": ["master", "worker", "compute"],
+          "base" : true
+        },
+        {
+          "name": "SPARK3_YARN_HISTORY_SERVER",
+          "groups": ["master"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["YARN", "HBASE"]
+    },
+    {
+      "name": "SPARK4_ON_YARN",
+      "displayName": "Spark 4",
+      "componentNameInParcel": "spark4",
+      "components": [
+        {
+          "name": "GATEWAY",
+          "groups": ["master", "worker", "compute"],
+          "base" : true
+        },
+        {
+          "name": "SPARK4_YARN_HISTORY_SERVER",
+          "groups": ["master"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["YARN", "HBASE"]
+    },
+    {
+      "name": "IMPALA",
+      "displayName": "Impala",
+      "componentNameInParcel": "impala",
+      "components": [
+        {
+          "name": "CATALOGSERVER",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "STATESTORE",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "IMPALAD",
+          "groups": ["worker", "compute"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "KUDU", "HBASE", "YARN"]
+    },
+    {
+      "name": "KAFKA",
+      "displayName": "Kafka",
+      "componentNameInParcel": "kafka",
+      "components": [
+        {
+          "name": "KAFKA_BROKER",
+          "groups": ["master", "worker"],
+          "base": true
+        },
+        {
+          "name": "GATEWAY",
+          "groups": ["worker", "compute"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER"]
+    },
+    {
+      "name": "SOLR",
+      "displayName": "Solr",
+      "componentNameInParcel": "solr",
+      "components": [
+        {
+          "name": "GATEWAY",
+          "groups": ["master", "worker", "compute"]
+        },
+        {
+          "name": "SOLR_SERVER",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS"]
+    },
+    {
+      "name": "SQOOP",
+      "displayName": "Sqoop",
+      "componentNameInParcel": "sqoop",
+      "components": [
+        {
+          "name": "SQOOP_CLIENT",
+          "groups": ["master", "worker", "compute"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS"]
+    },
+    {
+      "name": "KUDU",
+      "displayName": "Kudu",
+      "componentNameInParcel": "kudu",
+      "components": [
+        {
+          "name": "KUDU_MASTER",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "KUDU_TSERVER",
+          "groups": ["worker", "compute"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS"]
+    },
+    {
+      "name": "FLUME",
+      "displayName": "Flume",
+      "componentNameInParcel": "flume-ng",
+      "components": [
+        {
+          "name": "AGENT",
+          "groups": ["master", "worker", "compute"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "HBASE", "KAFKA", "SOLR"]
+    },
+    {
+      "name": "RANGER",
+      "displayName": "Ranger",
+      "componentNameInParcel": "hadoop-hdfs",
+      "components": [
+        {
+          "name": "RANGER_ADMIN",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "RANGER_TAGSYNC",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "RANGER_USERSYNC",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "HIVE"]
+    },
+    {
+      "name": "ATLAS",
+      "displayName": "Atlas",
+      "componentNameInParcel": "hadoop-hdfs",
+      "components": [
+        {
+          "name": "ATLAS_SERVER",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "HIVE"]
+    },
+    {
+      "name": "KNOX",
+      "displayName": "Knox",
+      "componentNameInParcel": "knox",
+      "components": [
+        {
+          "name": "KNOX_GATEWAY",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "IDBROKER",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","HDFS", "YARN", "HIVE"]
+    },
+    {
+      "name": "NIFI",
+      "displayName": "Nifi",
+      "componentNameInParcel": "nifi",
+      "components": [
+        {
+          "name": "NIFI_NODE",
+          "groups": ["nifi"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER"]
+    },
+    {
+      "name": "NIFIREGISTRY",
+      "displayName": "Nifi Registry",
+      "componentNameInParcel": "nifiregistry",
+      "components": [
+        {
+          "name": "NIFI_REGISTRY_SERVER",
+          "groups": ["nifiregistry"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "NIFI"]
+    },
+    {
+      "name": "EFM",
+      "displayName": "Edge Flow Manager",
+      "componentNameInParcel": "efm",
+      "components": [
+        {
+          "name": "EFM_SERVER",
+          "groups": ["efm"],
+          "base": true
+        }
+      ]
+    },
+    {
+      "name": "SCHEMAREGISTRY",
+      "displayName": "Schema Registry",
+      "componentNameInParcel": "schemaregistry",
+      "components": [
+        {
+          "name": "SCHEMA_REGISTRY_SERVER",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["HDFS", "RANGER"]
+    },
+    {
+      "name": "STREAMS_MESSAGING_MANAGER",
+      "displayName": "SMM",
+      "componentNameInParcel": "streamsmsgmgr",
+      "components": [
+        {
+          "name": "STREAMS_MESSAGING_MANAGER_SERVER",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "STREAMS_MESSAGING_MANAGER_UI",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER","KAFKA", "RANGER", "SCHEMAREGISTRY", "STREAMS_REPLICATION_MANAGER"]
+    },
+    {
+      "name": "DAS",
+      "displayName": "Data Analytics Studio",
+      "componentNameInParcel": "cdp_data_analytics_studio",
+      "components": [
+        {
+          "name": "DAS_EVENT_PROCESSOR",
+          "groups": ["master"],
+          "base": true
+        },
+        {
+          "name": "DAS_WEBAPP",
+          "groups": ["master"],
+          "base": true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER"]
+    },
+    {
+      "name": "PHOENIX",
+      "displayName": "Phoenix",
+      "componentNameInParcel": "hadoop-hdfs",
+      "components": [
+        {
+          "name": "PHOENIX_QUERY_SERVER",
+          "groups": ["worker"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "HBASE"]
+    },
+    {
+      "name": "QUEUEMANAGER",
+      "displayName": "Queue Manager",
+      "componentNameInParcel": "hadoop-hdfs",
+      "components": [
+        {
+          "name": "QUEUEMANAGER_WEBAPP",
+          "groups": ["master"],
+          "base" : true
+        },
+        {
+          "name": "QUEUEMANAGER_STORE",
+          "groups": ["master"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "HBASE"]
+    },
+    {
+      "name": "PROFILER_SCHEDULER",
+      "displayName": "Profiler Scheduler",
+      "components": [
+        {
+          "name": "PROFILER_SCHEDULER_AGENT",
+          "groups": ["master"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "HBASE"]
+    },
+    {
+      "name": "FLINK",
+      "displayName": "Flink",
+      "componentNameInParcel": "flink",
+      "components": [
+        {
+          "name": "GATEWAY",
+          "groups": ["master", "manager"],
+          "base" : true
+        },
+        {
+          "name": "FLINK_HISTORY_SERVER",
+          "groups": ["manager"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["ZOOKEEPER", "HDFS", "HBASE"]
+    },
+    {
+      "name": "SQL_STREAM_BUILDER",
+      "displayName": "SQL Stream Builder",
+      "componentNameInParcel": "ssb",
+      "components": [
+        {
+          "name": "STREAMING_SQL_ENGINE",
+          "groups": ["manager"],
+          "base" : true
+        },
+        {
+          "name": "STREAMING_SQL_CONSOLE",
+          "groups": ["manager"],
+          "base" : true
+        },
+        {
+          "name": "MATERIALIZED_VIEW_ENGINE",
+          "groups": ["manager"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["FLINK", "KAFKA"]
+    },
+    {
+      "name": "STREAMS_REPLICATION_MANAGER",
+      "displayName": "Stream Replication Manager",
+      "componentNameInParcel": "srm",
+      "components": [
+        {
+          "name": "STREAMS_REPLICATION_MANAGER_SERVICE",
+          "groups": ["srm"],
+          "base" : true
+        },
+        {
+          "name": "STREAMS_REPLICATION_MANAGER_DRIVER",
+          "groups": ["srm"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["KAFKA"]
+    },
+    {
+      "name": "CRUISE_CONTROL",
+      "displayName": "Cruise Control",
+      "componentNameInParcel": "cruise_control",
+      "components": [
+        {
+          "name": "CRUISE_CONTROL_SERVER",
+          "groups": ["cruise_control"],
+          "base" : true
+        }
+      ],
+      "dependencies": ["KAFKA", "ZOOKEEPER"]
+    }
+  ]
+}

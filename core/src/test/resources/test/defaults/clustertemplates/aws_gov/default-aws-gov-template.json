@@ -1,0 +1,9 @@
+{
+  "name":"cluster-template-aws-gov",
+  "cloudPlatform": "AWS",
+  "distroXTemplate": {
+    "cluster": {
+      "blueprintName": "Blueprint name"
+    }
+  }
+}

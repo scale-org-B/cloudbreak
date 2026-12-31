@@ -1,0 +1,156 @@
+import org.ajoberstar.grgit.Grgit
+
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    maven { url = "$springRepoUrl" }
+    mavenCentral()
+  }
+  dependencies {
+    classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
+    classpath "org.openapitools:openapi-generator-gradle-plugin:$openapiGeneratorGradlePlugin"
+  }
+}
+
+plugins {
+    id "maven-publish"
+    id 'org.openapi.generator' version "$openapiGeneratorGradlePlugin"
+}
+
+apply plugin: 'org.springframework.boot'
+apply plugin: 'io.spring.dependency-management'
+apply plugin: 'java'
+
+bootRun {
+  systemProperty "spring.profiles.active", System.properties["spring.profiles.active"]
+  systemProperty "spring.config.location", System.properties["spring.config.location"]
+  if (project.hasProperty("jvmArgs")) {
+    jvmArgs += project.jvmArgs.split("\\s+").toList()
+  }
+}
+
+bootRun {
+  jvmArgs += ['--add-opens','java.base/java.util=ALL-UNNAMED']
+  mainClass = 'com.sequenceiq.mock.MockInfrastructureApplication'
+}
+
+bootJar {
+  archiveBaseName = 'mock-infrastructure'
+  archiveFileName = 'mock-infrastructure.jar'
+  manifest {
+    def grgit = Grgit.open(currentDir: project.projectDir)
+    attributes "Implementation-Version": grgit.describe()
+  }
+}
+
+publishing {
+    publications {
+        bootJava(MavenPublication) {
+            artifact bootJar
+        }
+    }
+    repositories {
+        maven {
+            url = "$System.env.NEXUS_URL"
+            allowInsecureProtocol = true
+            credentials {
+                username = "$System.env.NEXUS_USER"
+                password = "$System.env.NEXUS_PASSWORD"
+            }
+        }
+    }
+}
+
+dependencies {
+  implementation ("io.grpc:grpc-all:$grpcVersion") {
+      exclude group: 'org.mockito'
+      exclude group: 'junit', module: 'junit'
+  }
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter',            version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter-jersey',     version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter-web',        version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter-actuator',   version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-jdbc',               version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-hibernate',          version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-quartz',             version: "$springBootVersion"
+  implementation group: 'org.springframework',           name: 'spring-aspects',                 version: "$springFrameworkVersion"
+  implementation group:  'org.springframework',          name: 'spring-context-support',         version: "$springFrameworkVersion"
+  implementation group:  'com.fasterxml.jackson.core',   name: 'jackson-core',                   version: "$jacksonVersion"
+  implementation group:  'com.google.protobuf',          name: 'protobuf-java-util',             version: "$protobufVersion"
+  implementation group:  'com.google.code.gson',         name: 'gson',                           version: "$gsonVersion"
+  // Boot 4 split Gson auto-configuration out of spring-boot-autoconfigure; this supplies the GsonBuilder
+  // bean and, with spring.http.converters.preferred-json-mapper, the converter itself (CB-35263).
+  implementation group:  'org.springframework.boot',    name: 'spring-boot-gson',               version: "$springBootVersion"
+  implementation group:   'io.swagger',                  name: 'swagger-annotations',            version: '1.6.17'
+  implementation group: 'org.apache.commons',            name: 'commons-lang3',                  version: "$apacheCommonsLangVersion"
+  implementation group: 'org.postgresql',                name: 'postgresql',                     version: "$postgreSQLVersion"
+  implementation group: 'org.apache.tomcat.embed',       name: 'tomcat-embed-core',              version: "$tomcatVersion"
+
+  testImplementation group: 'org.mockito',               name: 'mockito-core',                   version: "$mockitoVersion"
+  testImplementation group: 'org.springframework.boot',  name: 'spring-boot-starter-test',       version: "$springBootVersion"
+  testImplementation group: 'org.assertj',               name: 'assertj-core',                   version: "$assertjVersion"
+
+  implementation project (':cloud-api')
+  implementation project (':common')
+  implementation (project(':orchestrator-api')) {
+    transitive = false;
+  }
+  implementation (project(':orchestrator-salt')) {
+    transitive = false;
+  }
+  implementation (project(':freeipa-client')) {
+    transitive = false;
+  }
+  implementation project (':ccm-connector')
+  implementation project (':liftie-connector')
+}
+
+checkstyle {
+  checkstyleMain.exclude '**/generated/**'
+}
+
+// Models are shared by every CM API version, so they are generated from the newest spec only.
+def cmModelsVersion = 'v45'
+def cmApiVersions = ['v31', 'v40', 'v45']
+def cmGeneratedDir = layout.buildDirectory.dir('generated/cm-api')
+
+def cmGenerateTasks = (cmApiVersions.collect { version -> [version, false] } + [[cmModelsVersion, true]]).collect { version, models ->
+  def outputName = models ? 'model' : version
+  tasks.register(models ? 'generateCmModels' : "generateCmApi${version.capitalize()}", org.openapitools.generator.gradle.plugin.tasks.GenerateTask) {
+    generatorName = 'spring'
+    inputSpec = "$projectDir/cm-swagger-${version}.json".toString()
+    outputDir = cmGeneratedDir.map { it.dir(outputName).asFile.absolutePath }
+    apiPackage = "com.sequenceiq.mock.swagger.${version}.api"
+    modelPackage = 'com.sequenceiq.mock.swagger.model'
+    validateSpec = false
+    cleanupOutput = true
+    // Keeps the {mockUuid} path variable of the spec's basePath in the generated @RequestMapping
+    serverVariables = [mockUuid: '{mockUuid}']
+    globalProperties = models
+        ? [models: '', apis: 'false', supportingFiles: 'false', modelDocs: 'false', modelTests: 'false']
+        : [apis: '', models: 'false', supportingFiles: 'ApiUtil.java', apiDocs: 'false', apiTests: 'false']
+    configOptions = [
+        interfaceOnly: 'true',
+        useSpringBoot3: 'true',
+        useTags: 'true',
+        hideGenerationTimestamp: 'true',
+        openApiNullable: 'false',
+        documentationProvider: 'none',
+        annotationLibrary: 'none',
+        useBeanValidation: 'true',
+        requestMappingMode: 'api_interface'
+    ]
+  }
+}
+
+compileJava.dependsOn cmGenerateTasks
+
+sourceSets {
+  main {
+    java {
+      srcDir(files((cmApiVersions + ['model']).collect {
+        name -> cmGeneratedDir.map { it.dir("${name}/src/main/java") }
+      }).builtBy(cmGenerateTasks))
+    }
+  }
+}

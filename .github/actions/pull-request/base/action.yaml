@@ -1,0 +1,238 @@
+name: 'Checkout and Setup Secrets'
+description: 'Checks out the repository and fetches secrets from Vault'
+
+inputs: {}
+
+outputs:
+  JIRA_WEBHOOK:
+    description: 'Jira webhook URL'
+    value: ${{ steps.build_secrets.outputs.JIRA_WEBHOOK }}
+  JIRA_CLOUD_TOKEN:
+    description: 'Jira cloud token'
+    value: ${{ steps.build_secrets.outputs.JIRA_CLOUD_TOKEN }}
+  CM_PRIVATE_REPO_PASSWORD:
+    description: 'CM private repo password'
+    value: ${{ steps.build_secrets.outputs.CM_PRIVATE_REPO_PASSWORD }}
+  CM_PRIVATE_REPO_USER:
+    description: 'CM private repo user'
+    value: ${{ steps.build_secrets.outputs.CM_PRIVATE_REPO_USER }}
+  DOCKERHUB_PASSWORD:
+    description: 'Dockerhub password'
+    value: ${{ steps.build_secrets.outputs.DOCKERHUB_PASSWORD }}
+  DOCKERHUB_USERNAME:
+    description: 'Dockerhub username'
+    value: ${{ steps.build_secrets.outputs.DOCKERHUB_USERNAME }}
+  GITHUB_TOKEN:
+    description: 'GitHub token'
+    value: ${{ steps.build_secrets.outputs.GITHUB_TOKEN }}
+  JIRA_TOKEN:
+    description: 'Jira token'
+    value: ${{ steps.build_secrets.outputs.JIRA_TOKEN }}
+  REAL_UMS_USERS_DEV:
+    description: 'Real UMS users dev'
+    value: ${{ steps.build_secrets.outputs.REAL_UMS_USERS_DEV }}
+  INTEGRATIONTEST_AWS_CREDENTIAL_ROLEARN:
+    description: 'AWS credential role ARN'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CREDENTIAL_ROLEARN }}
+  INTEGRATIONTEST_AWS_CREDENTIAL_SECRETKEY:
+    description: 'AWS credential secret key'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CREDENTIAL_SECRETKEY }}
+  INTEGRATIONTEST_AWS_CREDENTIAL_ACCESSKEYID:
+    description: 'AWS credential access key ID'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CREDENTIAL_ACCESSKEYID }}
+  INTEGRATIONTEST_RDSCONFIG_RDSUSER:
+    description: 'RDS config user'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_RDSCONFIG_RDSUSER }}
+  INTEGRATIONTEST_RDSCONFIG_RDSPASSWORD:
+    description: 'RDS config password'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_RDSCONFIG_RDSPASSWORD }}
+  INTEGRATIONTEST_RDSCONFIG_RDSCONNECTIONURL:
+    description: 'RDS config connection URL'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_RDSCONFIG_RDSCONNECTIONURL }}
+  INTEGRATIONTEST_LDAPCONFIG_LDAPSERVERHOST:
+    description: 'LDAP server host'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_LDAPCONFIG_LDAPSERVERHOST }}
+  INTEGRATIONTEST_LDAPCONFIG_BINDPASSWORD:
+    description: 'LDAP bind password'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_LDAPCONFIG_BINDPASSWORD }}
+  INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY:
+    description: 'AWS disk encryption environment key'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY }}
+  INTEGRATIONTEST_AWS_DISKENCRYPTION_DATAHUBKEY:
+    description: 'AWS disk encryption datahub key'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY }}
+  INTEGRATIONTEST_AWS_CLOUDSTORAGE_S3_INSTANCEPROFILE:
+    description: 'AWS cloud storage S3 instance profile'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CLOUDSTORAGE_S3_INSTANCEPROFILE }}
+  INTEGRATIONTEST_AWS_ACCOUNTID:
+    description: 'AWS account ID'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_ACCOUNTID }}
+  INTEGRATIONTEST_DATABASE_CONNECTIONURL:
+    description: 'Database connection URL'
+    value: ${{ steps.non_secret_config.outputs.INTEGRATIONTEST_DATABASE_CONNECTIONURL }}
+  INTEGRATIONTEST_PROXY_HOST:
+    description: 'Proxy host'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_HOST }}
+  INTEGRATIONTEST_PROXY_PORT:
+    description: 'Proxy port'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_PORT }}
+  INTEGRATIONTEST_PROXY_NOPROXYHOSTS:
+    description: 'Proxy no-proxy hosts'
+    value: ${{ steps.non_secret_config.outputs.INTEGRATIONTEST_PROXY_NOPROXYHOSTS }}
+  INTEGRATIONTEST_PROXY_USER:
+    description: 'Proxy user'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_USER }}
+  INTEGRATIONTEST_PROXY_PASSWORD:
+    description: 'Proxy password'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_PASSWORD }}
+  INTEGRATIONTEST_PROXY_USER2:
+    description: 'Proxy user 2'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_USER2 }}
+  INTEGRATIONTEST_PROXY_PASSWORD2:
+    description: 'Proxy password 2'
+    value: ${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_PASSWORD2 }}
+  INTEGRATIONTEST_AWS_CLOUDSTORAGE_BASELOCATION:
+    description: 'AWS cloud storage base location'
+    value: ${{ steps.non_secret_config.outputs.INTEGRATIONTEST_AWS_CLOUDSTORAGE_BASELOCATION }}
+  SEQ_PRIV_FILE:
+    description: 'SEQ private file'
+    value: ${{ steps.build_secrets.outputs.SEQ_PRIV_FILE }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: setup_secrets
+      id: build_secrets
+      uses: Kitchen/RE-thirdparty-actions/actions/vault@main
+      with:
+        tlsSkipVerify: true
+        url: https://re-vault.eng.cloudera.com/
+        method: kubernetes
+        path: rke_re_jenkins
+        role: cb
+        secrets: |
+          cb/data/CI_CD/JIRA WEBHOOK | JIRA_WEBHOOK;
+          cb/data/CI_CD/JIRA CLOUD_TOKEN | JIRA_CLOUD_TOKEN;
+          cb/data/CI_CD/JIRA TOKEN | JIRA_TOKEN;
+          cb/data/CLOUDERA_ARCHIVE CM_REPO_PASSWORD | CM_PRIVATE_REPO_PASSWORD;
+          cb/data/CLOUDERA_ARCHIVE CM_REPO_USER | CM_PRIVATE_REPO_USER;
+          cb/data/CI_CD/DOCKER PASSWORD | DOCKERHUB_PASSWORD;
+          cb/data/CI_CD/DOCKER USERNAME | DOCKERHUB_USERNAME;
+          cb/data/CI_CD/GITHUB_INTERNAL JENKINS_TOKEN | GITHUB_TOKEN;
+          cb/data/AUTOMATED_TESTS/MOW_DEV/UMS REAL_USERS_JSON | REAL_UMS_USERS_DEV;
+          cb/data/AUTOMATED_TESTS/AWS ROLEARN | INTEGRATIONTEST_AWS_CREDENTIAL_ROLEARN;
+          cb/data/AUTOMATED_TESTS/AWS SECRET_KEY | INTEGRATIONTEST_AWS_CREDENTIAL_SECRETKEY;
+          cb/data/AUTOMATED_TESTS/AWS ACCESS_KEY | INTEGRATIONTEST_AWS_CREDENTIAL_ACCESSKEYID;
+          cb/data/AUTOMATED_TESTS/AWS INSTANCEPROFILE_ROLEARN | INTEGRATIONTEST_AWS_CLOUDSTORAGE_S3_INSTANCEPROFILE;
+          cb/data/AUTOMATED_TESTS/AWS ACCOUNT_ID | INTEGRATIONTEST_AWS_ACCOUNTID;
+          cb/data/AUTOMATED_TESTS/DATABASE RDS_USER | INTEGRATIONTEST_RDSCONFIG_RDSUSER;
+          cb/data/AUTOMATED_TESTS/DATABASE RDS_PASSWORD | INTEGRATIONTEST_RDSCONFIG_RDSPASSWORD;
+          cb/data/AUTOMATED_TESTS/DATABASE RDS_URL | INTEGRATIONTEST_RDSCONFIG_RDSCONNECTIONURL;
+          cb/data/AUTOMATED_TESTS/LDAP SERVER_HOST | INTEGRATIONTEST_LDAPCONFIG_LDAPSERVERHOST;
+          cb/data/AUTOMATED_TESTS/LDAP PASSWORD | INTEGRATIONTEST_LDAPCONFIG_BINDPASSWORD;
+          cb/data/AUTOMATED_TESTS/PROXY_GH HOST | INTEGRATIONTEST_PROXY_HOST;
+          cb/data/AUTOMATED_TESTS/PROXY_GH PORT | INTEGRATIONTEST_PROXY_PORT;
+          cb/data/AUTOMATED_TESTS/PROXY_GH USER | INTEGRATIONTEST_PROXY_USER;
+          cb/data/AUTOMATED_TESTS/PROXY_GH PASSWORD | INTEGRATIONTEST_PROXY_PASSWORD;
+          cb/data/AUTOMATED_TESTS/PROXY_GH USER2 | INTEGRATIONTEST_PROXY_USER2;
+          cb/data/AUTOMATED_TESTS/PROXY_GH PASSWORD2 | INTEGRATIONTEST_PROXY_PASSWORD2;
+          cb/data/AUTOMATED_TESTS/ENCRYPTION_KEYS AWS_DISK_ENCRYPTION_KEY_US_WEST_2 | INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY;
+          cb/data/AUTOMATED_TESTS/SSH_KEYS SSH_PRIVATE_KEY | SEQ_PRIV_FILE;
+          cb/data/SONARQUBE SONAR_HOST | SONAR_HOST;
+          cb/data/SONARQUBE SONAR_TOKEN | SONAR_TOKEN;
+    # Non-secret test config, kept out of Vault. GH PR tests run in the application.yml default region (us-west-2),
+    # so the bucket is the us-west-2 one, matching Harness. The us-west-2 KMS key is read from Vault above and is
+    # used for both the environment and Data Hub disk encryption keys.
+    - name: setup_non_secret_config
+      id: non_secret_config
+      shell: bash
+      run: |
+        {
+          echo 'INTEGRATIONTEST_DATABASE_CONNECTIONURL=jdbc:postgresql://cloudbreak-shared-db.cwuvxwrz4ivx.eu-central-1.rds.amazonaws.com:5432/'
+          echo 'INTEGRATIONTEST_PROXY_NOPROXYHOSTS=noproxy.com'
+          echo 'INTEGRATIONTEST_AWS_CLOUDSTORAGE_BASELOCATION=s3a://cloudbreak-test-us-west-2'
+        } | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_ENV"
+    - name: set_gradle_user_home
+      shell: bash
+      # Pin GRADLE_USER_HOME to a stable location that actually exists on the
+      # ARC runners (the old /home/jenkins path was left over from Jenkins and
+      # never existed here, so the cache below was never saved). RUNNER_WORKSPACE
+      # is the parent of the checkout, so it survives the checkout's git-clean
+      # and lives on the large work volume. Gradle and the cache step below both
+      # use this exact path, so they can no longer drift apart.
+      run: echo "GRADLE_USER_HOME=${RUNNER_WORKSPACE}/.gradle" >> "$GITHUB_ENV"
+    # Gradle dependencies + metadata cache (SHARED across every PR job).
+    #
+    # This entry is everything under caches/ EXCEPT the task-output store
+    # (build-cache-1, which is handled per-job — see below). It is large but
+    # changes rarely, so key it on the version manifest only (dependencies.gradle
+    # + root build.gradle + the wrapper props) so ordinary code / per-module
+    # dependency-line PRs do NOT bust it, and lean on the broad prefix restore-key:
+    # on a bust we still restore the latest deps cache and Gradle fetches only the
+    # few changed jars. This large blob therefore stays put and stops churning the
+    # (~5 GB) budget. The key is content-stable and identical across all jobs, so
+    # the first job to finish saves the complete set (every job resolves the full
+    # graph via list_the_state_of_java_libs on a miss) and the rest log a benign
+    # "cache already exists" — one shared copy, no per-job duplication.
+    #
+    # The Gradle build cache (build-cache-1) is intentionally NOT cached here: it
+    # holds compiled/test task outputs that differ per job, and a run-shared key
+    # in this shared action races (a non-test job with an empty build cache wins
+    # the reservation and locks the real one out). It is cached per-job instead,
+    # only where it pays off — see unit-test/action.yaml.
+    - name: cache_gradle_deps
+      id: cache-gradle-deps
+      uses: cloudbreak/cloudbreak-github-actions/actions/cache@master
+      with:
+        path: |
+          ${{ env.GRADLE_USER_HOME }}/caches
+          !${{ env.GRADLE_USER_HOME }}/caches/build-cache-1
+          ${{ env.GRADLE_USER_HOME }}/wrapper
+        key: ${{ runner.os }}-gradle-deps-${{ hashFiles('dependencies.gradle', 'build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-deps-
+    - if: ${{ steps.cache-gradle-deps.outputs.cache-hit != 'true' }}
+      name: list_the_state_of_java_libs
+      continue-on-error: true
+      shell: bash
+      run: ./gradlew dependencies
+    - name: install_tools
+      shell: bash
+      run: |-
+        sudo apt-get update
+        DEBIAN_FRONTEND=noninteractive sudo apt-get install -y jq make uuid-runtime docker-compose-v2 git curl sed
+    - name: setup_environment_variables
+      shell: bash
+      run: |
+        echo "JIRA_WEBHOOK=${{ steps.build_secrets.outputs.JIRA_WEBHOOK}}" >> "$GITHUB_ENV"
+        echo "JIRA_CLOUD_TOKEN=${{ steps.build_secrets.outputs.JIRA_CLOUD_TOKEN}}" >> "$GITHUB_ENV"
+        echo "CM_PRIVATE_REPO_PASSWORD=${{ steps.build_secrets.outputs.CM_PRIVATE_REPO_PASSWORD}}" >> "$GITHUB_ENV"
+        echo "CM_PRIVATE_REPO_USER=${{ steps.build_secrets.outputs.CM_PRIVATE_REPO_USER}}" >> "$GITHUB_ENV"
+        echo "DOCKERHUB_PASSWORD=${{ steps.build_secrets.outputs.DOCKERHUB_PASSWORD}}" >> "$GITHUB_ENV"
+        echo "DOCKERHUB_USERNAME=${{ steps.build_secrets.outputs.DOCKERHUB_USERNAME}}" >> "$GITHUB_ENV"
+        echo "SONAR_HOST=${{ steps.build_secrets.outputs.SONAR_HOST}}" >> "$GITHUB_ENV"
+        echo "SONAR_TOKEN=${{ steps.build_secrets.outputs.SONAR_TOKEN}}" >> "$GITHUB_ENV"
+        echo "GITHUB_TOKEN=${{ steps.build_secrets.outputs.GITHUB_TOKEN}}" >> "$GITHUB_ENV"
+        echo "JIRA_TOKEN=${{ steps.build_secrets.outputs.JIRA_TOKEN}}" >> "$GITHUB_ENV"
+        echo "REAL_UMS_USERS_DEV=${{ steps.build_secrets.outputs.REAL_UMS_USERS_DEV}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_CREDENTIAL_ROLEARN=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CREDENTIAL_ROLEARN}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_CREDENTIAL_SECRETKEY=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CREDENTIAL_SECRETKEY}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_CREDENTIAL_ACCESSKEYID=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CREDENTIAL_ACCESSKEYID}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_RDSCONFIG_RDSUSER=${{ steps.build_secrets.outputs.INTEGRATIONTEST_RDSCONFIG_RDSUSER}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_RDSCONFIG_RDSPASSWORD=${{ steps.build_secrets.outputs.INTEGRATIONTEST_RDSCONFIG_RDSPASSWORD}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_RDSCONFIG_RDSCONNECTIONURL=${{ steps.build_secrets.outputs.INTEGRATIONTEST_RDSCONFIG_RDSCONNECTIONURL}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_LDAPCONFIG_LDAPSERVERHOST=${{ steps.build_secrets.outputs.INTEGRATIONTEST_LDAPCONFIG_LDAPSERVERHOST}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_LDAPCONFIG_BINDPASSWORD=${{ steps.build_secrets.outputs.INTEGRATIONTEST_LDAPCONFIG_BINDPASSWORD}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_DISKENCRYPTION_DATAHUBKEY=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_DISKENCRYPTION_ENVIRONMENTKEY}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_CLOUDSTORAGE_S3_INSTANCEPROFILE=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_CLOUDSTORAGE_S3_INSTANCEPROFILE}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_AWS_ACCOUNTID=${{ steps.build_secrets.outputs.INTEGRATIONTEST_AWS_ACCOUNTID}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_PROXY_HOST=${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_HOST}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_PROXY_PORT=${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_PORT}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_PROXY_USER=${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_USER}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_PROXY_PASSWORD=${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_PASSWORD}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_PROXY_USER2=${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_USER2}}" >> "$GITHUB_ENV"
+        echo "INTEGRATIONTEST_PROXY_PASSWORD2=${{ steps.build_secrets.outputs.INTEGRATIONTEST_PROXY_PASSWORD2}}" >> "$GITHUB_ENV"
+        echo "SEQ_PRIV_FILE<<EOF" >> "$GITHUB_ENV"
+        echo "${{ steps.build_secrets.outputs.SEQ_PRIV_FILE }}" >> "$GITHUB_ENV"
+        echo "EOF" >> "$GITHUB_ENV"

@@ -1,0 +1,24 @@
+{
+  "name": "mystack",
+  "variant": "variant",
+  "image": {
+    "catalog": "aws-catalog",
+    "id": "aws-image"
+  },
+  "placement": {
+    "availabilityZone": "avZone",
+    "region": "eu-west-1"
+  },
+  "environmentCrn": "cred",
+  "authentication": {
+    "publicKey": "ssh-key dsfsdfsdfsdf"
+  },
+  "instanceGroups": [],
+  "cluster": {
+
+  },
+  "tags": {
+
+  },
+  "cloudPlatform": "AWS"
+}

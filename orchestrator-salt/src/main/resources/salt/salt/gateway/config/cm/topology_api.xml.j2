@@ -1,0 +1,923 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+{# If you update this file, please add the same changes into topology_token.xml.j2 too #}
+{# They have to be the same except the authentication/federation provider they use #}
+
+<topology>
+    <name>{{ topology_name }}-api</name>
+    <gateway>
+
+        <provider>
+           <role>authentication</role>
+           <name>ShiroProvider</name>
+           <enabled>true</enabled>
+           <param>
+              <name>sessionTimeout</name>
+              <value>30</value>
+           </param>
+           <param>
+              <name>main.pamRealm</name>
+              <value>org.apache.knox.gateway.shirorealm.KnoxPamRealm</value>
+           </param>
+           <param>
+              <name>main.pamRealm.service</name>
+              <value>login</value>
+           </param>
+           <param>
+               <name>main.cacheManager</name>
+               <value>org.apache.knox.gateway.shirorealm.KnoxCacheManager</value>
+           </param>
+           <param>
+               <name>main.securityManager.cacheManager</name>
+               <value>$cacheManager</value>
+           </param>
+           <param>
+               <name>main.pamRealm.authenticationCachingEnabled</name>
+               <value>true</value>
+           </param>
+           <param>
+              <name>urls./**</name>
+              <value>authcBasic</value>
+           </param>
+        </provider>
+
+{%- if salt['pillar.get']('gateway:enable_knox_ranger_authorizer') == True -%}
+    {% set aclsauthz_prefix = 'AclsAuthz.' %}
+{%- else -%}
+    {% set aclsauthz_prefix = '' %}
+{%- endif -%}
+
+{% if salt['pillar.get']('gateway:envAccessGroup') is defined and salt['pillar.get']('gateway:envAccessGroup') | length > 0 %}
+        <provider>
+            <role>identity-assertion</role>
+            <name>HadoopGroupProvider</name>
+            <enabled>true</enabled>
+            <param>
+                <name>CENTRAL_GROUP_CONFIG_PREFIX</name>
+                <value>gateway.group.config.</value>
+            </param>
+            <param>
+                <name>group.mapping.{{ salt['pillar.get']('gateway:envAccessGroup') }}</name>
+                <value>(!= 0 (size groups))</value>
+            </param>
+        </provider>
+        <provider>
+        {%- if salt['pillar.get']('gateway:enable_knox_ranger_authorizer') == True %}
+            <role>authorization</role>
+            <name>CompositeAuthz</name>
+            <enabled>true</enabled>
+            <param>
+                <name>composite.provider.names</name>
+                <value>AclsAuthz,XASecurePDPKnox</value>
+            </param>
+        {%- else %}
+            <role>authorization</role>
+            <name>AclsAuthz</name>
+            <enabled>true</enabled>
+        {%- endif %}
+            <param>
+                <name>{{ aclsauthz_prefix ~ "knox.acl.mode" }}</name>
+                <value>AND</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "knox-auth-service.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "apikey.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "atlas-api.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "avatica.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "cm-api.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "hive.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "impala.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "jobtracker.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "resourcemanagerapi.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "livyserver.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "livy_for_spark3.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "livy_for_spark4.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "namenode.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "nifi.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "nifi-registry.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "oozie.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "ranger.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "resourcemanager.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "smm-api.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "solr.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "webhbase.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                <name>{{ aclsauthz_prefix ~ "webhdfs.acl" }}</name>
+                <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "hbasejars.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "sparkhistoryui.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "spark3historyui.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "spark4historyui.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "cruise-control.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "kafka_connect.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+            <param>
+                 <name>{{ aclsauthz_prefix ~ "opdb_agent.acl" }}</name>
+                 <value>*;{{ salt['pillar.get']('gateway:envAccessGroup') }};*</value>
+            </param>
+        </provider>
+{%- endif %}
+
+        <provider>
+            <role>ha</role>
+            <name>HaProvider</name>
+            <enabled>true</enabled>
+            {% if 'ATLAS_API' in exposed and 'ATLAS_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>ATLAS-API</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'CM-API' in exposed and 'CM-API' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>CM-API</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'HIVE' in exposed and 'HIVESERVER2' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>HIVE</name>
+                <value>enableStickySession=true;noFallback=true;enableLoadBalancing=true</value>
+            </param>
+            {%- endif %}
+            {% if 'LAKEHOUSE_OPTIMIZER' in exposed and 'CLO_SERVER' in salt['pillar.get']('gateway:location') -%}
+             <param>
+                <name>LAKEHOUSE_OPTIMIZER</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+             </param>
+            {%- endif %}
+            {% if 'LIVYSERVER_API' in exposed and 'LIVY_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>LIVYSERVER</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'NAMENODE' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>NAMENODE</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'WEBHDFS' in exposed and 'NAMENODE' in salt['pillar.get']('gateway:location')  -%}
+            <param>
+                <name>WEBHDFS</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'OOZIE' in exposed and 'OOZIE_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>OOZIE</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000;enableStickySession=false;noFallback=false;enableLoadBalancing=true</value>
+            </param>
+            {%- endif %}
+            {% if 'RANGER' in exposed and 'RANGER_ADMIN' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>RANGER</name>
+                <value>enableStickySession=false;noFallback=false;enableLoadBalancing=true</value>
+            </param>
+            {%- endif %}
+            {% if 'YARNUIV2' in exposed and 'RESOURCEMANAGER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>RESOURCEMANAGER</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            <param>
+                <name>YARNUIV2</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'RESOURCEMANAGERAPI' in exposed and 'RESOURCEMANAGER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>RESOURCEMANAGERAPI</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'WEBHBASE' in exposed and 'HBASERESTSERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>WEBHBASE</name>
+                <value>enableStickySession=true;noFallback=true;enableLoadBalancing=true</value>
+            </param>
+            {%- endif %}
+            {% if 'SOLR' in exposed and 'SOLR_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>SOLR</name>
+                <value>enableStickySession=false;noFallback=false;enableLoadBalancing=true</value>
+            </param>
+            {%- endif %}
+            {% if 'IMPALA' in exposed and 'IMPALAD' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>IMPALA</name>
+                {% if salt['pillar.get']('gateway:enable_impala_sticky_session') == True -%}
+                <value>enabled=true;enableStickySession=true;noFallback=true;enableLoadBalancing=true,stickySessionCookieName=impala.session.id</value>
+                {% else %}
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+                {%- endif %}
+            </param>
+            {%- endif %}
+            {% if 'NIFI_REST' in exposed and 'NIFI_NODE' in salt['pillar.get']('gateway:location') -%}
+             <param>
+                 <name>NIFI</name>
+                 <value>enabled=true;maxFailoverAttempts=0;failoverSleep=1000</value>
+             </param>
+            {%- endif %}
+            {% if 'AVATICA' in exposed and 'PHOENIX_QUERY_SERVER' in salt['pillar.get']('gateway:location') -%}
+             <param>
+                 <name>AVATICA</name>
+                 <value>enableStickySession=true;noFallback=true;enableLoadBalancing=true</value>
+             </param>
+             {%- endif %}
+            {% if 'NIFI-REGISTRY-REST' in exposed and 'NIFI_REGISTRY_SERVER' in salt['pillar.get']('gateway:location') -%}
+             <param>
+                 <name>NIFI-REGISTRY</name>
+                 <value>enabled=true;maxFailoverAttempts=0;failoverSleep=1000</value>
+             </param>
+             {%- endif %}
+             {% if 'SCHEMA-REGISTRY' in exposed and 'SCHEMA_REGISTRY_SERVER' in salt['pillar.get']('gateway:location') -%}
+             <param>
+                 <name>SCHEMA-REGISTRY</name>
+                 <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000;enableLoadBalancing=true</value>
+             </param>
+             {%- endif %}
+             {% if 'HBASEJARS' in exposed and 'MASTER' in salt['pillar.get']('gateway:location') -%}
+             <param>
+                <name>HBASEJARS</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+             </param>
+             {%- endif %}
+             {% if 'LIVY_FOR_SPARK3_API' in exposed and 'LIVY_SERVER_FOR_SPARK3' in salt['pillar.get']('gateway:location') -%}
+             <param>
+               <name>LIVY_FOR_SPARK3</name>
+               <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+             </param>
+            {%- endif %}
+             {% if 'LIVY_FOR_SPARK4_API' in exposed and 'LIVY_SERVER_FOR_SPARK4' in salt['pillar.get']('gateway:location') -%}
+             <param>
+               <name>LIVY_FOR_SPARK4</name>
+               <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+             </param>
+            {%- endif %}
+            {% if 'SSB-MVE-API' in exposed and 'MATERIALIZED_VIEW_ENGINE' in salt['pillar.get']('gateway:location') -%}
+            <param>
+              <name>SSB-MVE-API</name>
+              <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'SSB-SSE-API' in exposed and 'STREAMING_SQL_ENGINE' in salt['pillar.get']('gateway:location') -%}
+            <param>
+              <name>SSB-SSE-API</name>
+              <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'SPARKHISTORYUI' in exposed and 'SPARK_YARN_HISTORY_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+              <name>SPARKHISTORYUI</name>
+              <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'SPARK3HISTORYUI' in exposed and 'SPARK3_YARN_HISTORY_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+              <name>SPARK3HISTORYUI</name>
+              <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'SPARK4HISTORYUI' in exposed and 'SPARK4_YARN_HISTORY_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+              <name>SPARK4HISTORYUI</name>
+              <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'CRUISE-CONTROL' in exposed and 'CRUISE_CONTROL_SERVER' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>CRUISE-CONTROL</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'KAFKA_CONNECT' in exposed and 'KAFKA_CONNECT' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>KAFKA_CONNECT</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if 'OPDB-AGENT' in exposed and 'OPDB_AGENT' in salt['pillar.get']('gateway:location') -%}
+            <param>
+                <name>OPDB-AGENT</name>
+                <value>enabled=true;maxFailoverAttempts=3;failoverSleep=1000</value>
+            </param>
+            {%- endif %}
+            {% if ('OPENSEARCH_MASTER' in exposed or 'OPENSEARCH_COORDINATOR' in exposed) and ('OPENSEARCH_MASTER' in salt['pillar.get']('gateway:location') or 'OPENSEARCH_COORDINATOR' in salt['pillar.get']('gateway:location')) -%}
+            <param>
+                <name>OPENSEARCH</name>
+                <value>enableStickySession=false;noFallback=false;enableLoadBalancing=true</value>
+            </param>
+            {%- endif %}
+        </provider>
+    </gateway>
+
+    <service>
+        <role>KNOX-AUTH-SERVICE</role>
+        <param>
+            <name>preauth.auth.header.actor.id.name</name>
+            <value>x-cdp-actor-username</value>
+        </param>
+        <param>
+            <name>preauth.auth.header.actor.groups.prefix</name>
+            <value>x-cdp-actor-groups</value>
+        </param>
+        <param>
+            <name>preauth.group.filter.pattern</name>
+            <value>[^\s]+</value>
+        </param>
+        <param>
+            <name>ignore.additional.path</name>
+            <value>true</value>
+        </param>
+    </service>
+    <service>
+        <role>APIKEY</role>
+        <param>
+            <name>apikey.knox.token.exp.server-managed</name>
+            <value>true</value>
+        </param>
+        <param>
+            <name>apikey.knox.token.user.limit.exceeded.action</name>
+            <value>RETURN_ERROR</value>
+        </param>
+    </service>
+    {% if 'ATLAS_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'ATLAS_API' in exposed -%}
+    <service>
+        <role>ATLAS-API</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['ATLAS_SERVER'] -%}
+        <url>{{ protocols['ATLAS_API'] }}://{{ hostloc }}:{{ ports['ATLAS_API'] }}</url>
+        {%- endfor %}
+        <param>
+              <name>replayBufferSize</name>
+              <value>128</value>
+        </param>
+        <param>
+              <name>httpclient.connectionTimeout</name>
+              <value>5m</value>
+        </param>
+        <param>
+               <name>httpclient.socketTimeout</name>
+               <value>15m</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'CM-API' in salt['pillar.get']('gateway:location') -%}
+    {% if 'CM-API' in exposed -%}
+    <service>
+        <role>CM-API</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['CM-API'] -%}
+        <url>{{ protocols['CM-API'] }}://{{ hostloc }}:{{ ports['CM-API'] }}/api</url>
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>5m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>5m</value>
+        </param>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'HIVESERVER2' in salt['pillar.get']('gateway:location') -%}
+    {% if 'HIVE' in exposed -%}
+    <service>
+        <role>HIVE</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['HIVESERVER2'] -%}
+        <url>{{ protocols['HIVE'] }}://{{ hostloc }}:{{ ports['HIVE'] }}/cliservice</url>
+        {%- endfor %}
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>5m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>5m</value>
+        </param>
+        <param>
+             <name>replayBufferSize</name>
+             <value>128</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'LIVY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'LIVYSERVER_API' in exposed -%}
+    <service>
+        <role>LIVYSERVER</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['LIVY_SERVER'] -%}
+        <url>{{ protocols['LIVYSERVER_API'] }}://{{ hostloc }}:{{ ports['LIVYSERVER_API'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'OOZIE_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'OOZIE' in exposed -%}
+    <service>
+        <role>OOZIE</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['OOZIE_SERVER'] -%}
+        <url>{{ protocols['OOZIE'] }}://{{ hostloc }}:{{ ports['OOZIE'] }}/oozie/</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'RANGER_ADMIN' in salt['pillar.get']('gateway:location') -%}
+    {% if 'RANGER' in exposed -%}
+    <service>
+        <role>RANGER</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['RANGER_ADMIN'] -%}
+        <url>{{ protocols['RANGER'] }}://{{ hostloc }}:{{ ports['RANGER'] }}</url>
+        {%- endfor %}
+        <param>
+            <name>replayBufferSize</name>
+            <value>128</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'RANGER_RAZ_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'RANGERRAZ' in exposed -%}
+    <service>
+        <role>RANGERRAZ</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['RANGER_RAZ_SERVER'] -%}
+        <url>{{ protocols['RANGERRAZ'] }}://{{ hostloc }}:{{ ports['RANGERRAZ'] }}</url>
+        {%- endfor %}
+        <param>
+            <name>replayBufferSize</name>
+            <value>128</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'RESOURCEMANAGER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'YARNUIV2' in exposed -%}
+    <service>
+        <role>RESOURCEMANAGER</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['RESOURCEMANAGER'] -%}
+        <url>{{ protocols['YARNUIV2'] }}://{{ hostloc }}:{{ ports['YARNUIV2'] }}/ws</url>
+        {%- endfor %}
+    </service>
+    <service>
+         <role>YARNUIV2</role>
+         {% for hostloc in salt['pillar.get']('gateway:location')['RESOURCEMANAGER'] -%}
+         <url>{{ protocols['YARNUIV2'] }}://{{ hostloc }}:{{ ports['YARNUIV2'] }}</url>
+         {%- endfor %}
+    </service>
+    {%- endif %}
+
+    {% if 'JOBTRACKER' in exposed -%}
+    <service>
+        <role>JOBTRACKER</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['RESOURCEMANAGER'] -%}
+        <url>rpc://{{ hostloc }}:{{ ports['JOBTRACKER'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+
+    {% if 'RESOURCEMANAGERAPI' in exposed -%}
+    <service>
+        <role>RESOURCEMANAGERAPI</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['RESOURCEMANAGER'] -%}
+        <url>rpc://{{ hostloc }}:{{ ports['RESOURCEMANAGERAPI'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'SOLR_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SOLR' in exposed -%}
+    <service>
+        <role>SOLR</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['SOLR_SERVER'] -%}
+        <url>{{ protocols['SOLR'] }}://{{ hostloc }}:{{ ports['SOLR'] }}/solr</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'NAMENODE' in salt['pillar.get']('gateway:location') -%}
+    {% if 'WEBHDFS' in exposed -%}
+    <service>
+        <role>WEBHDFS</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['NAMENODE'] -%}
+        <url>{{ protocols['WEBHDFS'] }}://{{ hostloc }}:{{ ports['WEBHDFS'] }}/webhdfs</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+
+    {% if 'NAMENODE' in exposed -%}
+    <service>
+        <role>NAMENODE</role>
+        {% if salt['pillar.get']('gateway:location')['NAMENODE']  is defined and salt['pillar.get']('gateway:location')['NAMENODE']|length > 1 %}
+        <url>hdfs://ns1</url>
+        {% else %}
+        {% for hostloc in salt['pillar.get']('gateway:location')['NAMENODE'] -%}
+        <url>hdfs://{{ hostloc }}:{{ ports['NAMENODE'] }}</url>
+        {%- endfor %}
+        {% endif %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'HBASERESTSERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'WEBHBASE' in exposed -%}
+    <service>
+        <role>WEBHBASE</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['HBASERESTSERVER'] -%}
+        <url>{{ protocols['WEBHBASE'] }}://{{ hostloc }}:{{ ports['WEBHBASE'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'IMPALAD' in salt['pillar.get']('gateway:location') -%}
+    {% if 'IMPALA' in exposed -%}
+    <service>
+        <role>IMPALA</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['IMPALAD'] -%}
+        <url>{{ protocols['IMPALA'] }}://{{ hostloc }}:{{ ports['IMPALA'] }}</url>
+        {%- endfor %}
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>5m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>5m</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'NIFI_NODE' in salt['pillar.get']('gateway:location') -%}
+    {% if 'NIFI_REST' in exposed -%}
+    <service>
+        <role>NIFI</role>
+        <param name="useTwoWaySsl" value="true" />
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>2m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>2m</value>
+        </param>
+        {% for hostloc in salt['pillar.get']('gateway:location')['NIFI_NODE'] -%}
+        <url>{{ protocols['NIFI_REST'] }}://{{ hostloc }}:{{ ports['NIFI_REST'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'NIFI_REGISTRY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'NIFI-REGISTRY-REST' in exposed -%}
+    <service>
+        <role>NIFI-REGISTRY</role>
+        <param name="useTwoWaySsl" value="true" />
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>2m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>2m</value>
+        </param>
+        {% for hostloc in salt['pillar.get']('gateway:location')['NIFI_REGISTRY_SERVER'] -%}
+        <url>{{ protocols['NIFI-REGISTRY'] }}://{{ hostloc }}:{{ ports['NIFI-REGISTRY'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'EFM_SERVER' in salt['pillar.get']('gateway:location') -%}
+        {% if 'EFM-API' in exposed -%}
+        <service>
+            <role>EFM-API</role>
+            {% for hostloc in salt['pillar.get']('gateway:location')['EFM_SERVER'] -%}
+            <url>{{ protocols['EFM-API'] }}://{{ hostloc }}:{{ ports['EFM-API'] }}</url>
+            {%- endfor %}
+        </service>
+        {%- endif %}
+    {%- endif %}
+
+    {% if 'STREAMS_MESSAGING_MANAGER_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SMM-API' in exposed -%}
+    <service>
+        <role>SMM-API</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['STREAMS_MESSAGING_MANAGER_SERVER'] -%}
+        <url>{{ protocols['SMM-API'] }}://{{ hostloc }}:{{ ports['SMM-API'] }}</url>
+        {%- endfor %}
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>1m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>1m</value>
+        </param>
+        <param>
+            <name>replayBufferSize</name>
+            <value>512</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'SCHEMA_REGISTRY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SCHEMA-REGISTRY' in exposed -%}
+    <service>
+        <role>SCHEMA-REGISTRY</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['SCHEMA_REGISTRY_SERVER'] -%}
+        <url>{{ protocols['SCHEMA-REGISTRY'] }}://{{ hostloc }}:{{ ports['SCHEMA-REGISTRY'] }}</url>
+        {%- endfor %}
+        <param>
+            <name>replayBufferSize</name>
+            <value>512</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'CRUISE_CONTROL_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'CRUISE-CONTROL' in exposed -%}
+    <service>
+        <role>CRUISE-CONTROL</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['CRUISE_CONTROL_SERVER'] -%}
+        <url>{{ protocols['CRUISE-CONTROL'] }}://{{ hostloc }}:{{ ports['CRUISE-CONTROL'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'KAFKA_CONNECT' in salt['pillar.get']('gateway:location') -%}
+    {% if 'KAFKA_CONNECT' in exposed -%}
+    <service>
+        <role>KAFKA_CONNECT</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['KAFKA_CONNECT'] -%}
+        <url>{{ protocols['KAFKA_CONNECT'] }}://{{ hostloc }}:{{ ports['KAFKA_CONNECT'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'PHOENIX_QUERY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'AVATICA' in exposed -%}
+    <service>
+        <role>AVATICA</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['PHOENIX_QUERY_SERVER'] -%}
+        <url>{{ protocols['AVATICA'] }}://{{ hostloc }}:{{ ports['AVATICA'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'MASTER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'HBASEJARS' in exposed -%}
+    <service>
+        <role>HBASEJARS</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['MASTER'] -%}
+        <url>{{ protocols['HBASEJARS'] }}://{{ hostloc }}:{{ ports['HBASEJARS'] }}/static/maven</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'LIVY_SERVER_FOR_SPARK3' in salt['pillar.get']('gateway:location') -%}
+    {% if 'LIVY_FOR_SPARK3_API' in exposed -%}
+    <service>
+        <role>LIVY_FOR_SPARK3</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['LIVY_SERVER_FOR_SPARK3'] -%}
+        <url>{{ protocols['LIVY_FOR_SPARK3_API'] }}://{{ hostloc }}:{{ ports['LIVY_FOR_SPARK3_API'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'LIVY_SERVER_FOR_SPARK4' in salt['pillar.get']('gateway:location') -%}
+    {% if 'LIVY_FOR_SPARK4_API' in exposed -%}
+    <service>
+        <role>LIVY_FOR_SPARK4</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['LIVY_SERVER_FOR_SPARK4'] -%}
+        <url>{{ protocols['LIVY_FOR_SPARK4_API'] }}://{{ hostloc }}:{{ ports['LIVY_FOR_SPARK4_API'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'MATERIALIZED_VIEW_ENGINE' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SSB-MVE-API' in exposed -%}
+    <service>
+        <role>SSB-MVE-API</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['MATERIALIZED_VIEW_ENGINE'] -%}
+        <url>{{ protocols['SSB-MVE-API'] }}://{{ hostloc }}:{{ ports['SSB-MVE-API'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'STREAMING_SQL_ENGINE' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SSB-SSE-API' in exposed -%}
+    <service>
+        <role>SSB-SSE-API</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['STREAMING_SQL_ENGINE'] -%}
+        <url>{{ protocols['SSB-SSE-API'] }}://{{ hostloc }}:{{ ports['SSB-SSE-API'] }}</url>
+        {%- endfor %}
+        <param>
+            <name>httpclient.connectionTimeout</name>
+            <value>2m</value>
+        </param>
+        <param>
+            <name>httpclient.socketTimeout</name>
+            <value>2m</value>
+        </param>
+    </service>
+    {%- endif %}
+    {%- endif %}
+    
+    {% if 'SPARK_YARN_HISTORY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SPARKHISTORYUI' in exposed -%}
+    <service>
+        <role>SPARKHISTORYUI</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['SPARK_YARN_HISTORY_SERVER'] -%}
+        <url>{{ protocols['SPARKHISTORYUI'] }}://{{ hostloc }}:{{ ports['SPARKHISTORYUI'] }}/</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'SPARK3_YARN_HISTORY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SPARK3HISTORYUI' in exposed -%}
+    <service>
+        <role>SPARK3HISTORYUI</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['SPARK3_YARN_HISTORY_SERVER'] -%}
+        <url>{{ protocols['SPARK3HISTORYUI'] }}://{{ hostloc }}:{{ ports['SPARK3HISTORYUI'] }}/</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'SPARK4_YARN_HISTORY_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'SPARK4HISTORYUI' in exposed -%}
+    <service>
+        <role>SPARK4HISTORYUI</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['SPARK4_YARN_HISTORY_SERVER'] -%}
+        <url>{{ protocols['SPARK4HISTORYUI'] }}://{{ hostloc }}:{{ ports['SPARK4HISTORYUI'] }}/</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'OPDB_AGENT' in salt['pillar.get']('gateway:location') -%}
+    {% if 'OPDB-AGENT' in exposed -%}
+    <service>
+        <role>OPDB-AGENT</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['OPDB_AGENT'] -%}
+        <url>{{ protocols['OPDB-AGENT'] }}://{{ hostloc }}:{{ ports['OPDB-AGENT'] }}/</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'DLM_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'DLM' in exposed -%}
+        <service>
+            <role>DLM</role>
+            {% for hostloc in salt['pillar.get']('gateway:location')['DLM_SERVER'] -%}
+            <url>{{ protocols['DLM'] }}://{{ hostloc }}:{{ ports['DLM'] }}</url>
+            {%- endfor %}
+        </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'CLO_SERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'LAKEHOUSE_OPTIMIZER' in exposed -%}
+        <service>
+            <role>LAKEHOUSE_OPTIMIZER</role>
+            {% for hostloc in salt['pillar.get']('gateway:location')['CLO_SERVER'] -%}
+            <url>{{ protocols['LAKEHOUSE_OPTIMIZER'] }}://{{ hostloc }}:{{ ports['LAKEHOUSE_OPTIMIZER'] }}</url>
+            {%- endfor %}
+        </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'DATAVIZ_WEBSERVER' in salt['pillar.get']('gateway:location') -%}
+    {% if 'DATAVIZ' in exposed -%}
+    <service>
+        <role>DATAVIZ</role>
+        {% for hostloc in salt['pillar.get']('gateway:location')['DATAVIZ_WEBSERVER'] -%}
+        <url>{{ protocols['DATAVIZ'] }}://{{ hostloc }}:{{ ports['DATAVIZ'] }}</url>
+        {%- endfor %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+    {% if 'OPENSEARCH_MASTER' in salt['pillar.get']('gateway:location') or 'OPENSEARCH_COORDINATOR' in salt['pillar.get']('gateway:location') -%}
+    {% if 'OPENSEARCH_MASTER' in exposed or 'OPENSEARCH_COORDINATOR' in exposed-%}
+    <service>
+        <role>OPENSEARCH</role>
+        {% if 'OPENSEARCH_MASTER' in salt['pillar.get']('gateway:location') -%}
+        {% for hostloc in salt['pillar.get']('gateway:location')['OPENSEARCH_MASTER'] -%}
+        <url>{{ protocols['OPENSEARCH_MASTER'] }}://{{ hostloc }}:{{ ports['OPENSEARCH_MASTER'] }}</url>
+        {%- endfor %}
+        {%- endif %}
+        {% if 'OPENSEARCH_COORDINATOR' in salt['pillar.get']('gateway:location') -%}
+        {% for hostloc in salt['pillar.get']('gateway:location')['OPENSEARCH_COORDINATOR'] -%}
+        <url>{{ protocols['OPENSEARCH_COORDINATOR'] }}://{{ hostloc }}:{{ ports['OPENSEARCH_COORDINATOR'] }}</url>
+        {%- endfor %}
+        {%- endif %}
+    </service>
+    {%- endif %}
+    {%- endif %}
+
+</topology>

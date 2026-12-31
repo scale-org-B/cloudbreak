@@ -1,0 +1,9 @@
+docker_images:
+  cloudbreak-redbeams:
+    image: hortonworks/cloudbreak-redbeams
+    env:
+      govcloud: exclude
+  cloudbreak-redbeams-govcloud:
+    image: hortonworks/cloudbreak-redbeams-govcloud
+    env:
+      govcloud: exclusive

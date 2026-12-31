@@ -1,0 +1,9 @@
+docker_images:
+  cloudbreak-datalake:
+    image: hortonworks/cloudbreak-datalake
+    env:
+      govcloud: exclude
+  cloudbreak-datalake-govcloud:
+    image: hortonworks/cloudbreak-datalake-govcloud
+    env:
+      govcloud: exclusive

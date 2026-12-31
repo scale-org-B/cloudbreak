@@ -1,0 +1,224 @@
+import org.ajoberstar.grgit.Grgit
+
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    maven { url = "$springRepoUrl" }
+    mavenCentral()
+  }
+  dependencies {
+    classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
+  }
+}
+
+plugins {
+    id "maven-publish"
+}
+
+apply plugin: 'org.springframework.boot'
+apply plugin: 'io.spring.dependency-management'
+
+bootRun {
+  systemProperty 'spring.profiles.active', System.properties['spring.profiles.active']
+  systemProperty 'spring.config.location', System.properties['spring.config.location']
+  systemProperty 'spring.config.additional-location', System.properties['spring.config.additional-location']
+  if (project.hasProperty('jvmArgs')) {
+    jvmArgs += project.jvmArgs.split("\\s+").toList()
+  }
+}
+
+bootRun {
+  mainClass = 'com.sequenceiq.it.IntegrationTestApp'
+}
+
+bootJar {
+  archiveBaseName = 'cloudbreak-integration-test'
+  archiveFileName= 'cloudbreak-integration-test.jar'
+  manifest {
+    def grgit = Grgit.open(currentDir: project.projectDir)
+    attributes "Implementation-Version": grgit.describe()
+  }
+  //TODO  This could be removed if commercial side will be also on chainguard images
+  requiresUnpack '**/bc*.jar'
+}
+
+publishing {
+    publications {
+        bootJava(MavenPublication) {
+            artifact bootJar
+            artifactId "cloudbreak-integration-test"
+        }
+    }
+    repositories {
+        maven {
+            url = "$System.env.NEXUS_URL"
+            allowInsecureProtocol = true
+            credentials {
+                username = "$System.env.NEXUS_USER"
+                password = "$System.env.NEXUS_PASSWORD"
+            }
+        }
+    }
+}
+
+dependencies {
+  implementation     group: 'org.springframework.boot',  name: 'spring-boot-properties-migrator',      version: "$springBootVersion"
+  implementation     group: 'org.springframework.boot',  name: 'spring-boot-jdbc',                     version: "$springBootVersion"
+  implementation     group: 'org.springframework.boot',  name: 'spring-boot-hibernate',                version: "$springBootVersion"
+  implementation project(':cloud-common')
+  implementation project(':core-api')
+  implementation (project(':orchestrator-api')) {
+    transitive = false;
+  }
+  implementation (project(':orchestrator-salt')) {
+    transitive = false;
+  }
+  implementation (project(':cloud-api')) {
+    transitive = false;
+  }
+  implementation (project(':autoscale-api')) {
+    transitive = false;
+  }
+  implementation (project(':freeipa-api')) {
+    transitive = false;
+  }
+  implementation (project(':freeipa-client')) {
+    transitive = false;
+  }
+  implementation (project(':environment-api')) {
+    transitive = false;
+  }
+  implementation (project(':externalized-compute-api')) {
+    transitive = false;
+  }
+  implementation (project(':custom-configurations-api')) {
+    transitive = false;
+  }
+  implementation (project(':structuredevent-api-cdp')) {
+    transitive = false;
+  }
+  implementation (project(':structuredevent-model')) {
+      transitive = false;
+  }
+  implementation (project(':structuredevent-service-legacy')) {
+    transitive = false;
+  }
+  implementation (project(':authorization-common-api')) {
+    transitive = false;
+  }
+  implementation (project(':datalake-api')) {
+    transitive = false;
+  }
+  implementation (project(':redbeams-api')) {
+    transitive = false;
+  }
+  implementation (project(':secret-rotation-api')) {
+    transitive = false;
+  }
+  implementation (project(':audit-connector')) {
+    transitive = false;
+  }
+  implementation (project(':sdx-connector')) {
+    transitive = false;
+  }
+  implementation (project(':auth-distributor-connector')) {
+    transitive = false;
+  }
+
+  implementation project(':common')
+  implementation project(':cloud-gcp')
+  implementation project(':liftie-connector')
+
+  implementation group: 'xerces',              name: 'xercesImpl',            version: "$xerces"
+
+  implementation(group: 'software.amazon.awssdk',                 name: 'core',              version: "$awsSdkVersion") {
+    exclude group: 'commons-logging'
+  }
+  implementation group: 'software.amazon.awssdk',                 name: 'ec2',               version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'lambda',            version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 's3',                version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'cloudformation',    version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'resourcegroupstaggingapi',    version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'servicequotas',     version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'rds',               version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'elasticloadbalancingv2',    version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'cloudwatch',        version: "$awsSdkVersion"
+  implementation group: 'software.amazon.awssdk',                 name: 'arns',              version: "$awsSdkVersion"
+
+  implementation group: 'com.google.code.gson',          name: 'gson',                           version: "$gsonVersion"
+  implementation (group: 'com.google.apis',              name: 'google-api-services-compute',    version: 'v1-rev20261106-2.9.4'){
+    exclude group: 'com.google.guava',  module: 'guava'
+  }
+  implementation group: 'com.google.apis',               name: 'google-api-services-storage',    version: 'v1-rev20261117-2.9.4'
+  implementation group: 'com.google.auth',               name: 'google-auth-library-oauth2-http',            version: '1.61.0'
+  implementation group: 'com.google.http-client',        name: 'google-http-client-jackson2',                version: '2.2.0'
+  implementation (group: 'com.google.cloud',              name: 'google-cloud-storage',           version: '2.23.0') {
+    exclude group: "io.grpc"
+  }
+  implementation group: 'com.google.cloud',             name: 'google-cloud-asset',                         version: '3.109.0'
+  implementation group: 'com.azure.resourcemanager',    name: 'azure-resourcemanager',                      version: "$azureSdkResourceManagerVersion"
+  implementation group: 'com.azure.resourcemanager',    name: 'azure-resourcemanager-storage'
+  implementation group: 'com.azure',                    name: 'azure-identity',                             version: "$azureSdkIdentityVersion"
+  implementation group: 'com.azure',                    name: 'azure-storage-file-datalake',                version: "$azureSdkStorageDatalakeVersion"
+
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter',            version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter-test',       version: "$springBootVersion"
+  implementation group:  'org.springframework.boot',     name: 'spring-boot-starter-web',        version: "$springBootVersion"
+  implementation group:  'org.springframework',          name: 'spring-context-support',         version: "$springFrameworkVersion"
+
+  implementation group:  'org.apache.velocity',          name: 'velocity',                       version: '1.7.0.redhat-5'
+  implementation group:  'org.testng',                   name: 'testng',                         version: "$testNgVersion"
+  implementation group:  'jakarta.el',                   name: 'jakarta.el-api',                 version: '6.0.1'
+  implementation group: 'javax.xml.bind',                name: 'jaxb-api',                       version: "$javaxXmlBindJaxbApiVersion"
+  implementation group:  'org.apache.commons',           name: 'commons-lang3',                  version: "$apacheCommonsLangVersion"
+  implementation group:  'org.apache.commons',           name: 'commons-compress',               version: "$apacheCommonsCompressVersion"
+  implementation group:  'org.opentest4j',               name: 'opentest4j',                     version: '1.3.0'
+  implementation group: 'com.squareup.okhttp3',          name: 'okhttp',                         version: "$okhttpVersion"
+  implementation group: 'com.dyngr',                     name: 'polling',                        version: "$dyngrPollingVersion"
+
+  implementation ("org.uncommons:reportng:1.1.4") {
+    exclude group: "velocity"
+  }
+  implementation group: 'net.jcip',                      name: 'jcip-annotations',               version: '1.0'
+  implementation (group: 'com.cloudera.api.swagger',     name: 'cloudera-manager-api-swagger',   version: "$cmClientVersion")
+  implementation (group: 'com.hierynomus',                name: 'sshj',                           version: '0.50.0') {
+    exclude group: "net.i2p.crypto"
+    exclude group: "org.bouncycastle", module: "bcprov-jdk18on"
+    exclude group: "org.bouncycastle", module: "bcpkix-jdk18on"
+    exclude group: "org.bouncycastle", module: "bcutil-jdk18on"
+  }
+
+  implementation(group: 'net.minidev', name: 'json-smart') {
+    version {
+      strictly jsonSmartVersion
+    }
+    because 'CVE-2021-31684'
+  }
+  implementation(group: 'net.minidev', name: 'accessors-smart') {
+    version {
+      strictly accessorSmartVersion
+    }
+    because 'because there is no jar for 2.4.3 in maven central repo...'
+  }
+  implementation group: 'com.fasterxml.jackson.core',    name: 'jackson-databind',               version: "$jacksonVersion"
+  implementation group: 'com.google.inject',             name: 'guice',                          version: '7.0.0'
+  implementation project(path: ':environment-remote-api')
+  implementation project(path: ':environment-public-api-client')
+}
+
+// google-cloud-asset:3.101.0's own POM pulls a fully-consistent, up-to-date dependency
+// family (gax 2.85.0, api-common 2.68.0, grpc-protobuf 1.83.0, proto-google-cloud-asset-v1
+// 3.101.0, etc.) - let it resolve naturally instead of forcing it down to match the
+// repo-wide protobuf-java force. Only protobuf-java/protobuf-java-util need a local
+// override here: this resolutionStrategy block runs after root build.gradle's allprojects
+// force, so a later force() for the same coordinate wins for this subproject only, without
+// touching root build.gradle or other modules that share protobufVersion. A newer runtime
+// is always compatible with gencode compiled against an older protobuf-java, so this is
+// safe for the other in-house modules (grpc-common, common, databus-connector, etc.) that
+// land on this module's runtime classpath and are compiled against protobufVersion.
+configurations.configureEach {
+  resolutionStrategy {
+    force "com.google.protobuf:protobuf-java:$e2eTestProtobufVersion"
+    force "com.google.protobuf:protobuf-java-util:$e2eTestProtobufVersion"
+  }
+}

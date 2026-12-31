@@ -1,0 +1,38 @@
+plugins {
+  id "java-library"
+}
+
+repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+}
+
+jar {
+    archiveBaseName = 'template-manager-tag'
+}
+
+dependencies {
+    implementation project(':cloud-api')
+    implementation project(':common')
+    implementation project(':common-handlebar')
+
+    testImplementation group: 'org.springframework.boot',  name: 'spring-boot-starter',            version: "$springBootVersion"
+    testImplementation group: 'org.springframework.boot',  name: 'spring-boot-starter-test',       version: "$springBootVersion"
+    testImplementation group: 'org.hamcrest',              name: 'hamcrest',                       version: "$hamcrestVersion"
+}
+
+tasks.register('testJar', Jar) {
+  dependsOn testClasses
+  archiveBaseName = "test-${project.name}"
+  archiveClassifier = 'test'
+  from sourceSets.test.output
+  from sourceSets.main.output
+}
+
+configurations {
+    tests
+}
+
+artifacts {
+    tests testJar
+}

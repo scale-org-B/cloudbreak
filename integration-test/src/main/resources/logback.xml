@@ -1,0 +1,40 @@
+<configuration>
+    <logger name="org.springframework.boot.context.properties.migrator" level="WARN"/>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} [%X{testlabel:-nolabel}] - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <timestamp key="date" datePattern="yyyyMMdd"/>
+
+    <appender name="SUITE_BASED" class="ch.qos.logback.classic.sift.SiftingAppender">
+        <!-- logback's default MDCBasedDiscriminator drops labels longer than 64 characters into the default file (CB-36104) -->
+        <discriminator class="com.sequenceiq.it.cloudbreak.log.TestLabelDiscriminator">
+            <key>testlabel</key>
+            <defaultValue>spring</defaultValue>
+        </discriminator>
+        <sift>
+            <appender name="FILE-${testlabel}" class="ch.qos.logback.core.FileAppender">
+                <file>${LOG_PATH}/suites_log/${testlabel}-${date}.log</file>
+                <append>true</append>
+                <encoder>
+                    <pattern>%date{ISO8601} [%thread] %-5level %logger{36} [%X{testlabel:-nolabel}] - %msg%n</pattern>
+                </encoder>
+            </appender>
+        </sift>
+    </appender>
+
+    <variable name="LOG_LEVEL_JERSEY" value="${INTEGRATIONTEST_LOGLEVEL_REQUESTS:-INFO}" />
+
+    <logger name="org.glassfish.jersey.logging" level="${LOG_LEVEL_JERSEY}">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="SUITE_BASED" />
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="SUITE_BASED" />
+    </root>
+
+</configuration>

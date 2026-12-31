@@ -1,0 +1,28 @@
+apply plugin: 'java-library'
+
+jar {
+    archiveBaseName = 'cloud-aws-gov'
+    archiveFileName= 'cloud-aws-gov.jar'
+}
+
+repositories {
+    maven { url = "$repoUrl" }
+    maven { url = "$springRepoUrl" }
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':common')
+    implementation project(':cloud-api')
+    implementation project(':cloud-aws-common')
+    implementation project(':auth-connector')
+    implementation project(':cloud-reactor')
+    implementation project(':cloud-template')
+    implementation project(':cloud-aws-native')
+
+    testImplementation group: 'org.assertj', name: 'assertj-core', version: "$assertjVersion"
+}
+
+test {
+    useJUnitPlatform()
+}

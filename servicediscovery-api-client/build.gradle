@@ -1,0 +1,66 @@
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+  }
+  dependencies {
+    classpath "com.google.protobuf:protobuf-gradle-plugin:${protobufPluginVersion}"
+    classpath "org.openapitools:openapi-generator-gradle-plugin:$openapiGeneratorGradlePlugin"
+  }
+}
+
+plugins {
+  id 'java-library'
+  id 'org.openapi.generator' version "$openapiGeneratorGradlePlugin"
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+}
+
+openApiGenerate {
+  globalProperties.set([
+          apis: "false",
+          apiDocs: "false",
+          apiTests: "false",
+          verbose: "true",
+          generateSupportingFiles: "false",
+          modelDocs: "false",
+          modelTests: "false",
+          models: "",
+  ])
+  generatorName = "java"
+  library = "resttemplate"
+  inputSpec = "$projectDir/src/main/yaml/servicediscovery.yaml"
+  outputDir = "$projectDir/src/generated"
+  modelPackage = "com.cloudera.cdp.servicediscovery.model"
+  templateDir = "$projectDir/openapi-templates".toString()
+  configOptions.set([
+          openApiNullable: "false",
+          dateLibrary: "java8"
+  ])
+  additionalProperties.set([
+          hideGenerationTimestamp: "true"
+  ])
+}
+
+dependencies {
+  implementation project(':common')
+  implementation     group: 'org.glassfish.jersey.media',  name: 'jersey-media-multipart',         version: "$jerseyCoreVersion"
+  implementation     group: 'org.openapitools',            name: 'jackson-databind-nullable',      version: "$jacksonDatabindNullable"
+}
+
+compileJava.dependsOn tasks.openApiGenerate
+
+sourceSets {
+  main {
+    java.srcDir(files("${projectDir}/src/generated/src/main/java").builtBy(tasks.openApiGenerate))
+  }
+}
+
+clean {
+  delete "${projectDir}/src/generated/"
+}

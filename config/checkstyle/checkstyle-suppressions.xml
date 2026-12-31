@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+
+<!DOCTYPE suppressions PUBLIC
+        "-//Puppy Crawl//DTD Suppressions 1.1//EN"
+        "http://www.puppycrawl.com/dtds/suppressions_1_1.dtd">
+
+<suppressions>
+    <!-- suppressing checks in real classes -->
+    <suppress checks="ParameterNumber|ClassFanOutComplexity|CyclomaticComplexity|JavaNCSS|NPathComplexity" files="PublicKeyReaderUtil.java|AmbariClusterService.java|CachedUserDetailsService.java|StructuredParameterQueryResponse.java|BlueprintService.java|FileSystemV4Endpoint.java|FileSystemV4Controller.java|PlatformParameterService.java"/>
+    <suppress checks="ParameterNumber|ClassFanOutComplexity|CyclomaticComplexity|JavaNCSS|NPathComplexity" files="StatusToPollGroupConverter.java|StringTypesCompare.java|CredentialPlatformResourceEndpoint.java|CredentialPlatformResourceController.java"/>
+    <!-- cases are increasing the complexity since the switchBlockAsSingleDecisionPoint=true parameter does not work  -->
+    <suppress checks="ParameterNumber|ClassFanOutComplexity|CyclomaticComplexity|JavaNCSS|NPathComplexity" files="ContainerConfigService.java|InstanceMetaDataToCloudInstanceConverter.java"/>
+    <suppress checks="IllegalCatch" files="GcpProvisionSetup.java"/>
+    <suppress checks="IllegalCatch" files="ImageCatalogService.java"/>
+    <suppress checks="IllegalThrow" files="ConcurrentMethodExecutionAspect.java"/>
+    <suppress checks="IllegalThrow" files="ResponseModifierAspect.java"/>
+    <suppress checks="IllegalThrow" files="ResponseModifierService.java"/>
+    <suppress checks="IllegalThrow" files="ResponseModifierServiceTest.java"/>
+    <suppress checks="IllegalThrow" files="MeasureAspects.java|FlowParametersAspects.java"/>
+    <suppress checks="IllegalThrow" files="ThreadBasedUserCrnProvider.java"/>
+    <suppress checks="IllegalThrow" files="SaltOrchestratorDiagnosticsAspect.java|SaltOrchestratorDiagnosticsAspectTest.java"/>
+    <suppress checks="RedundantModifier" files="CoreApi.java"/>
+    <suppress checks="RegexpMultilineCheck" files="ShellConfiguration.java"/>
+    <suppress checks="RegexpMultilineCheck" files="IntegrationTestApp.java"/>
+    <suppress checks="IllegalTypeCheck" files="AbstractFlowConfiguration.java|AbstractFlowConfigurationTest.java"/>
+    <suppress checks="ParameterNumber" files="UserDataBuilder.java|ServiceEndpointCollector.java"/>
+    <!-- paginated, nullable-filter repository queries need the filter params plus a trailing Pageable -->
+    <suppress checks="ParameterNumber" files="MaintenanceWindowTaskRepository.java|MaintenanceWindowRunRepository.java"/>
+    <suppress checks="EmptyLineSeparator" files=".*Description.java|.*Descriptions.java|Notes.java"/>
+    <suppress checks="EmptyLineSeparator" files=".*Description.java|.*Descriptions.java|Notes.java"/>
+    <suppress checks="ImportOrder" files="EventSenderService.java"/>
+    <suppress checks="IllegalImport" files="DriverWithConnectivity.java"/>
+    <suppress checks="CyclomaticComplexity" files="PrometheusEvaluator.java|MetadataSetupService.java|AzureRoleManager.java|DBStackToDatabaseStackConverter.java|ClusterServiceConfig.java"/>
+    <suppress checks="ModifierOrderCheck" files="EncryptedJsonToString.java"/>
+    <suppress checks="TrailingComment" files="HeartbeatServiceTest.java"/>
+    <suppress checks="VisibilityModifier" files="AbstractAction.java"/>
+    <suppress checks=".*" files="ModulTest.java"/>
+    <suppress id="IllegalTransaction" files="com.sequenceiq.flow.*|com.sequenceiq.cloudbreak.common.service.TransactionService.java|com.sequenceiq.cloudbreak.controller.*|com.sequenceiq.cloudbreak.workspace.repository.*|com.sequenceiq.freeipa.controller.*|com.sequenceiq.cloudbreak.structuredevent.StructuredFlowEventFactory|com.sequenceiq.cloudbreak.repository.*Repository.java|com.sequenceiq.freeipa.repository.*Repository.java|com.sequenceiq.cloudbreak.structuredevent.db.*Repository.java|com.sequenceiq.redbeams.controller.*|com.sequenceiq.redbeams.repository.*Repository.java"/>
+    <suppress checks="RegexpSingleline" files="FlexSubscription.java"/>
+    <suppress checks="RegexpSingleline" files="ClusterServiceCredential.java"/>
+    <suppress id="hashtable-instantiation" files="LdapConfigValidator.java"/>
+    <suppress checks="MethodName" files="EnvironmentResourceRepository.java"/>
+    <suppress checks="ParameterNumber" files="BlueprintUtilV4Controller.java|CloudResourceAdvisor.java|BlueprintUtilV4Endpoint.java|ClusterSetupService.java|AmbariClusterSetupService.java|ClouderaManagerSetupService.java|ClouderaManagerMgmtSetupService.java|ClouderaManagerMgmtTelemetryService.java|Coordinate.java"/>
+    <suppress checks="IllegalCatch|CyclomaticComplexity" files="SecretAspects.java|SecretAspectService.java"/>
+    <suppress files="com[\\/]sequenceiq[\\/]cloudbreak[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="com[\\/]sequenceiq[\\/]freeipa[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="com[\\/]sequenceiq[\\/]periscope[\\/]monitor[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="com[\\/]sequenceiq[\\/]environment[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="com[\\/]sequenceiq[\\/]flow[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="com[\\/]sequenceiq[\\/]it[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="com[\\/]sequenceiq[\\/]mock[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="client[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="api[\\/]" checks="ExecutableStatementCount"/>
+    <suppress files="BlueprintTestBase" checks="LineLength"/>
+    <suppress files="SdxServiceTest.java" checks="FileLength"/>
+    <suppress files="SaltOrchestrator.java" checks="FileLength"/>
+
+    <!-- suppressing checks in application runner classes -->
+    <suppress id="sysout" files="VersionedApplication.java"/>
+    <suppress checks="HideUtilityClassConstructor" files=".*Application.java"/>
+
+    <!-- suppress test/dummy/mock classes -->
+    <suppress checks="IllegalTypeImpl|IllegalCatch|AbstractClassName|EmptyBlock|MagicNumberCheck|ParameterNumber|ClassFanOutComplexity|CyclomaticComplexity|JavaNCSS|NPathComplexity" files="test|Dummy|Mock"/>
+
+    <!-- suppress everything in package level JavaDoc files -->
+    <suppress checks=".*" files="package-info.java"/>
+    <suppress checks=".*" files="yarn-service/src/main/java/org/apache/cb/yarn/service/api/.*"/>
+
+    <!-- suppressing checks in Autoscale -->
+    <suppress checks="HideUtilityClassConstructor" files="PeriscopeApplication.java" />
+    <suppress id="sysout" files="VersionedApplication.java"/>
+    <suppress checks="VisibilityModifierCheck" files=".*Test\.java|.*TestBase\.java"/>
+
+    <suppress files="^((?!.*[/\\]com[/\\]sequenceiq[/\\]freeipa[/\\]).)*$" id="NoInjectCtorComponent"/>
+    <suppress files="^((?!.*[/\\]com[/\\]sequenceiq[/\\]freeipa[/\\]).)*$" id="NoInjectCtorService"/>
+    <suppress files=".*FlowConfig" id="NoInjectCtorComponent"/>
+    <suppress files=".*FlowConfig" id="NoInjectCtorService"/>
+    <suppress files="DiagnosticsCollectionValidator" id="NoInjectCtorComponent"/>
+    <suppress files="DiagnosticsCollectionValidator" id="NoInjectCtorService"/>
+    <suppress files="FreeIpaEventParameterFactory" id="NoInjectCtorComponent"/>
+    <suppress files="FreeIpaEventParameterFactory" id="NoInjectCtorService"/>
+    <suppress files=".*Action" id="NoInjectCtorComponent"/>
+    <suppress files=".*Action" id="NoInjectCtorService"/>
+</suppressions>

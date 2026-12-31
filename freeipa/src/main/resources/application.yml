@@ -1,0 +1,535 @@
+server:
+  servlet:
+    context-path: "/freeipa"
+  shutdown: graceful
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      base-path: "/"
+      exposure:
+        include: info,health,prometheus
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    metrics:
+      enabled: true
+      export:
+        prometheus:
+          enabled: true
+    prometheus:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: "readinessState,hikariState"
+  metrics:
+    distribution:
+      slo:
+        "[http.server.requests]": "125ms, 250ms, 500ms, 1s, 2s"
+      percentiles:
+        "[http.server.requests]": "0.5, 0.95"
+  info:
+    env:
+      enabled: true
+
+cdp:
+  apiendpoint:
+    url:
+  structuredevent:
+    rest:
+      contentlogging: true
+
+secretrotation:
+  secretTypeEnumClass: FreeIpaSecretType
+  periodic:
+    enabled: false
+    perSecret:
+      # FreeIpaSecretType entries only
+      SALT_BOOT_SECRETS: 90d
+      SALT_SIGN_KEY_PAIR: 90d
+      SALT_MASTER_KEY_PAIR: 90d
+      USER_KEYPAIR: 90d
+      FREEIPA_ADMIN_PASSWORD: 90d
+      CCMV2_JUMPGATE_AGENT_ACCESS_KEY: 90d
+      DBUS_UMS_ACCESS_KEY: 90d
+
+freeipa:
+  verticalScalingSupported: AWS,GCP,MOCK,AZURE
+  cert.dir: /certs/
+  client:
+    id: freeipa
+    retry:
+      delay: 500
+      multiplier: 2
+      retries: 5
+  default.gateway.cidr: 0.0.0.0/0
+  structuredevent:
+    rest:
+      enabled: true
+  db:
+    port: 5432
+    env:
+      user: postgres
+      pass:
+      db: freeipadb
+      schema: public
+      cert.file: database.crt
+      ssl: false
+  image.catalog:
+    default.os: redhat9
+    cache.ttl: 15
+  certmonger:
+    # Renewal attempts in seconds before expiry: 12w, 8w, 4w, 2w, 1w, 3d, 2d, 1d, 12h, 6h, 2h, 1h
+    enroll_ttls: "7257600, 4838400, 2419200, 1209600, 604800, 259200, 172800, 86400, 43200, 21600, 7200, 3600"
+  platform.dnssec.validation:
+    AWS: false
+    AZURE: false
+    GCP: false
+  environment:
+    url: http://localhost:8088
+    contextPath: /environmentservice
+  sdx:
+    url: http://localhost:8086
+    contextPath: /dl
+  cloudbreak:
+    url: http://localhost:9091
+    contextPath: /cb
+  remoteEnvironment:
+    url: http://localhost:8092
+    contextPath: /remoteenvironmentservice
+  intermediate.threadpool:
+    core.size: 100
+    capacity.size: 4000
+  trust:
+    add:
+      retry:
+        maxAttempts: 10
+        delay: 5000
+        multiplier: 2
+        maxDelay: 30000
+  delayed:
+    stop-start-sec: 300
+    scale-sec: 120
+    threadpool:
+      core:
+        size: 25
+  rolling-vertical-scale:
+    health-check:
+      max-attempts: 60
+      interval-seconds: 10
+      consecutive-success-required: 3
+  passwordpolicy:
+    min-password-lenght: 4
+    max-password-lenght: 64
+    min-character-classes: 4
+    max-password-life: 1826
+    min-password-life: 0
+    max-failures-before-lock: 10
+    failure-reset-interval: 3
+    lockout-duration: 10
+  operation:
+    cleanup:
+      timeout-millis: 3600000
+      initial-delay-millis: 60000
+      fixed-delay-millis: 180000
+      upgrade:
+        timeout-millis: 9000000
+  max:
+    instances: 3
+    instance.groups: 1
+    salt.trustsetup:
+        maxretry: 30
+        maxerrorretry: 10
+  usersync:
+    max-subjects-per-request: 10
+    threadpool:
+      core.size: 100
+      capacity.size: 4000
+    scale.large-group:
+      size: 500
+      limit: 750
+  cloudidsync:
+    poller:
+      timeoutMs: 4000
+      sleepIntervalMs: 400
+  healthcheck:
+    connectionTimeoutMs: 5000
+    readTimeoutMs: 5000
+  batch:
+    partitionsize:
+      defaultSize: 100
+      operations:
+        group_add_member: 25
+        group_remove_member: 25
+  server.deletion.check:
+    maxWaitSeconds: 900
+    interval: 10000
+  scaling:
+    paths:
+      NON_HA:
+        - HA
+        - TWO_NODE_BASED
+      TWO_NODE_BASED:
+        - HA
+      HA:
+        - HA
+        - TWO_NODE_BASED
+  sudo:
+    ruleName: cb-sudo-rule
+    allowCommands: >
+      /**/*
+    denyCommands: >
+      /bin/su
+  permission.polling:
+    interval: 20
+    delaymin: 15
+  serverrole.polling:
+    interval: 20
+    delaymin: 15
+  replication.cleanup.polling:
+    timeout-sec: 600
+    interval-sec: 10
+  replication.convergence:
+    enabled: true
+    timeout-sec: 300
+    interval-sec: 10
+  replication.keepalive-cleanup:
+    enabled: true
+    timeout-sec: 90
+    interval-sec: 1
+  loadbalancer:
+    health-check:
+      port: 5080
+      path: /lb-health-check
+      protocol: HTTPS
+      interval: 10
+      probeDownThreshold: 2
+      # Each target group probes only the health agent check of its own service (path?scope=<scope>).
+      # Health agents without scope support ignore the query and run the full check.
+      scopes:
+        53: dns
+        88: kdc
+        636: ldap
+      # GCP is not listed: its load balancer shares one health check and backend service between all ports.
+      scoped-variants: AWS_NATIVE,AWS_NATIVE_GOV,AZURE
+      # Scoped paths are used only when the freeipa-health-agent in the stack's image is at least this version. Older images, images
+      # without the version and an empty value keep the shared path above.
+      # 3.1.0.4-b2904 is the first freeipa-health-agent release that supports ?scope= (RELENG-39336).
+      scoped-min-agent-version: 3.1.0.4-b2904
+    # Minimum wait after stopping the health agent before a node is removed; longer health checks extend it
+    drain-wait-seconds: 60
+    targets:
+      53: TCP_UDP
+      88: TCP_UDP
+      636: TCP
+    supported-variants: AWS_NATIVE,AWS_NATIVE_GOV,AZURE,GCP
+  secret.rotation:
+    kmskey.rotationPeriodInDays: 365
+  kerberos.secret.location: "/mnt/cdp-luks/etc"
+  validation:
+    failed-messages:
+      - "Validation failed"
+      - "Modify its 'disableApiTermination' instance attribute and try again"
+      - "logs location failed. The identity of this host needs write access"
+      - "Please check you connection against"
+      - "Cloudera DataBus API network connectivity check failed"
+      - "Failed to upload freeipa backup to object storage"
+      - "Marketplace purchase eligibilty check returned errors"
+      - "QuotaExceeded"
+      - "Unhealthy instances found"
+      - "The maximum number of addresses has been reached"
+      - "Your AWS credential is not authorized to perform action"
+      - "Validating FreeIPA cloud storage permission for backup failed"
+      - "Quota reaches threshold"
+      - "You cannot specify tags for Spot instances requests if there are no Spot instances requests being created by the request"
+      - "Cannot execute method: terminateInstances"
+      - "Please remove the lock and try again"
+      - "difference between desired and actual capacity"
+info:
+  app:
+    capabilities:
+
+altus:
+  ums:
+    host: localhost
+    caller: freeipa
+  audit:
+    enabled: true
+    endpoint: localhost:8982
+
+spring:
+  application:
+    name: FreeIpaService
+  freemarker:
+    template-loader-path: file:/etc/cloudbreak,classpath:/
+    prefer-file-system-access: false
+  datasource:
+    maxActive: 30
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true
+        jdbc:
+          batch_size: 400
+        order_inserts: true
+        order_updates: true
+  lifecycle:
+    timeout-per-shutdown-phase: 60s
+  main:
+    allow-circular-references: true
+
+rest:
+  debug: false
+
+cert:
+  validation: true
+  ignorePreValidation: false
+
+secret:
+  application: freeipa/shared
+  engine: "com.sequenceiq.cloudbreak.service.secret.vault.VaultKvV2Engine"
+
+vault:
+  addr: localhost
+  port: 8200
+  ssl.enabled: false
+  kv.engine.v2.path: secret
+  config.enabled: true
+  auth:
+    type: "token"
+    kubernetes:
+      service.account.token.path: /var/run/secrets/kubernetes.io/serviceaccount/token
+      mount.path: "dps-dev"
+      login.role: "cloudbreak.default"
+
+cb:
+  enabledgovplatforms: AWS
+  enabledplatforms: AZURE,AWS,GCP
+  platform.default.rootVolumeSize:
+    AWS: 100
+    AZURE: 120
+    GCP: 100
+  platform.default.rootVolumeType:
+    GCP: SSD
+  enabled.linux.types: redhat6,redhat7,redhat8,redhat9,centos6,centos7,amazonlinux,amazonlinux2
+  publicip:
+  etc.config.dir: /etc/freeipa
+
+  host.discovery.custom.hostname.enabled: false
+
+  cert:
+    dir: /certs/
+
+  aws:
+    spotinstances.enabled: true
+    disabled.instance.types:
+    hostkey.verify: false
+    external.id: provision-ambari
+    role.session.name: cdp-provisioning
+    delegatorrole.session.name: cdp-delegator-provisioning
+    cf.template.new.path: templates/aws-cf-stack-freeipa.ftl
+    cf.template.newdb.path: templates/aws-cf-dbstack.ftl
+    default.inbound.security.group:
+    vpc:
+    vpcendpoints:
+      enabled.gateway.services: s3
+    credential.cache.ttl: 60
+    kms.delete.pendingWindowInDays: 7
+    # Fail when a load balancer can't get cross-zone load balancing: FreeIPA publishes the load balancer node IPs directly in DNS
+    loadbalancer.crossZone.enforced: true
+
+  azure:
+    host.name.prefix.length: 255
+    # FreeIPA deploys its load balancer separately (arm-v2-freeipa-lb.ftl), never in the upscale template, so there is nothing to skip
+    upscale.skipExistingLoadBalancer: false
+    database.template.batchSize: 1
+
+  os:
+    enable.autoimport: false
+    import:
+      root.url.pattern: http://public-repo-1.hortonworks.com/HDP/cloudbreak/%s.img
+      from.format: qcow2
+      disk.format: qcow2
+      container.format: bare
+
+  template.defaults: minviable-gcp,minviable-azure-managed-disks,minviable-aws
+
+  customUserData: |
+    touch /tmp/custom-user-data
+    date >> /tmp/custom-user-data
+  userDataSecrets:
+    saltBootPassword: SALT_BOOT_PASSWORD
+    proxyPassword: PROXY_PASSWORD
+    ccmTunnelInitiatorId: CCM_TUNNEL_INITIATOR_ID
+    ccmKeyId: CCM_KEY_ID
+    ccmEncipheredPrivateKey: CCM_ENCIPHERED_PRIVATE_KEY
+    ccmV2AgentKeyId: CCM_V2_AGENT_KEY_ID
+    ccmV2AgentEncipheredKey: CCM_V2_AGENT_ENCIPHERED_KEY
+    ccmV2AgentCertificate: CCM_V2_AGENT_CERTIFICATE
+    ccmV2AgentMachineUserEncipheredAccessKey: CCM_V2_AGENT_ENCIPHERED_ACCESS_KEY
+    ccmV2AgentHmacKey: CCM_V2_AGENT_HMAC_KEY
+    ccmV2AgentIv: CCM_V2_IV
+    ccmV2AgentHmacForPrivateKey: CCM_V2_AGENT_HMAC_FOR_PRIVATE_KEY
+
+  arm:
+    template.path: templates/arm-v2-freeipa.ftl
+    template.lb.path: templates/arm-v2-freeipa-lb.ftl
+    parameter.path: templates/parameters-freeipa.ftl
+    storageaccount.template.path: templates/arm-storageaccount.ftl
+
+  max:
+    azure.resource.name.length: 120
+    gcp.resource.name.length: 63
+    aws.resource.name.length: 50
+    aws.loadbalancer.resource.name.length: 32
+    yarn.resource.name.length: 63
+
+    salt.new.service.retry: 180
+    salt.new.service.leave.retry: 10
+    salt.new.service.retry.onerror: 20
+    salt.recipe.execution.retry: 180
+    salt.modifygrain:
+        maxretry: 30
+        maxerrorretry: 10
+    salt.restore:
+      dl_and_validate:
+        retry: 90
+        retry.onerror: 5
+
+  address.resolving.timeout: 60000
+
+  cloud.api.executorservice.pool.size: 40
+
+  platform.default:
+    variants: AWS:AWS
+    govVariants: AWS:AWS_NATIVE_GOV
+    regions: AWS:eu-west-1,AZURE:North Europe,GCP:europe-west1,YARN:default,MOCK:USA
+
+  gcp:
+    hostkey.verify: false
+    disk.encryption.url: https://cloud-certs.storage.googleapis.com/google-cloud-csek-ingress.pem
+
+  nginx:
+    port: 9443
+  knox:
+    port: 8443
+  https:
+    port: 443
+  ssh:
+    port: 22
+
+  structuredevent:
+    rest:
+      enabled: true
+      contentlogging: true
+
+  imd.update.types:
+    IMDS_HTTP_TOKEN_REQUIRED:
+      supportedPlatforms: AWS
+      metadata:
+        AWS:
+          imdsVersion: v2
+    IMDS_HTTP_TOKEN_OPTIONAL:
+      supportedPlatforms: AWS
+      metadata:
+        AWS:
+          imdsVersion: v1
+
+cluster:
+  monitoring:
+    enabled: true
+    databus:
+      processing:
+        workers: 1
+        queueSizeLimit: 2000
+
+clusterProxy:
+  url: http://localhost:10180/cluster-proxy
+  enabled: true
+  disabledPlatforms: MOCK
+  readConfigPath: /rpc/readConfig
+  registerConfigPath: /rpc/forceRegisterConfig
+  updateConfigPath: /rpc/updateConfig
+  removeConfigPath: /rpc/removeConfig
+  maxAttempts: 20
+  maxFailure: 1
+  healthCheckV1:
+    # the login page returns a 400
+    healthStatusEndpoint: /ipa/session/login_password
+    healthyStatusCode: 400
+    timeoutInSec: 5
+    intervalInSec: 5
+  healthCheckV2:
+    healthStatusEndpoint: /freeipahealthcheck
+    healthyStatusCode: 200
+    timeoutInSec: 5
+    intervalInSec: 5
+
+crn:
+  partition: cdp
+  region: us-west-1
+
+authdistributor:
+  host: localhost
+  port: 8982
+
+ccmRevertJob:
+  activationInMinutes: 5
+
+dynamic-entitlement:
+  entitlements: CDP_CENTRAL_COMPUTE_MONITORING,CDP_JUMPGATE_ROOT_CA_AUTO_ROTATION
+
+provider-sync:
+  resourcetype-list: AZURE_PUBLIC_IP,AZURE_NAT_GATEWAY,AZURE_NETWORK,AZURE_SUBNET,AZURE_LOAD_BALANCER,AZURE_NETWORK_INTERFACE
+  enabled-providers: AZURE
+  enabled: true
+
+cross-realm-trust:
+  status-sync:
+    enabled: true
+
+existing-stack-patcher:
+  interval-in-hours: 24
+  max-initial-start-delay-in-hours: 12
+  initialization-chunk-size: 100
+  patch-configs:
+    minifi-retry-config-fix:
+      enabled: false
+
+flow.trigger.node.heartbeat.validation.enabled: true
+
+wiam:
+  host: localhost
+  port: 8982
+  grpc.timeout.sec: 60
+
+clusterdns:
+  host: localhost
+  port: 8982
+
+notification:
+  urls: http://localhost:3000/notifications
+
+retry:
+  errors:
+    patterns-no-retry:
+      # Trust status validation script failure
+      - 'Failed to execute: \{Comment=Command "/opt/salt/scripts/trust_status_validation\.sh"'
+      # Configuration file loading failure
+      - 'Failed to execute: .*Stderr=Configuration file could not be loaded\.'
+      # Parameter validation failure
+      - 'Failed to execute: .*Parameter validation failed:'
+      # Java version determination failure
+      - 'Failed to execute: .*Stdout=Failed to determine the current java version\.'
+      # Salt api authentication issue
+      - 'Status: 401 Unauthorized Response.*'
+      # FreeIPA stopped or not reachable
+      - 'SocketTimeoutException: Connect timed out'
+      - 'Check if the FreeIPA security rules have not changed and the instance is in running state'
+      - 'FreeIpaHostNotAvailableException'

@@ -1,0 +1,105 @@
+package com.sequenceiq.environment.credential.validation;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import jakarta.ws.rs.BadRequestException;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Component;
+
+import com.sequenceiq.cloudbreak.cloud.model.Platform;
+import com.sequenceiq.cloudbreak.common.json.Json;
+import com.sequenceiq.cloudbreak.common.mappable.CloudPlatform;
+import com.sequenceiq.cloudbreak.validation.ValidationResult;
+import com.sequenceiq.cloudbreak.validation.ValidationResult.ValidationResultBuilder;
+import com.sequenceiq.common.model.CredentialType;
+import com.sequenceiq.environment.api.v1.credential.model.parameters.aws.AwsCredentialParameters;
+import com.sequenceiq.environment.api.v1.credential.model.parameters.aws.RoleBasedParameters;
+import com.sequenceiq.environment.api.v1.credential.model.request.CredentialRequest;
+import com.sequenceiq.environment.credential.domain.Credential;
+import com.sequenceiq.environment.credential.validation.definition.CredentialDefinitionService;
+
+@Component
+public class CredentialValidator {
+
+    private final Set<String> enabledPlatforms;
+
+    private final CredentialDefinitionService credentialDefinitionService;
+
+    private final Map<String, ProviderCredentialValidator> providerValidators = new HashMap<>();
+
+    public CredentialValidator(@Value("${environment.enabledplatforms}") Set<String> enabledPlatforms,
+            CredentialDefinitionService credentialDefinitionService,
+            List<ProviderCredentialValidator> providerCredentialValidators) {
+        this.enabledPlatforms = enabledPlatforms;
+        this.credentialDefinitionService = credentialDefinitionService;
+        providerCredentialValidators.forEach(validator -> providerValidators.put(validator.supportedProvider(), validator));
+    }
+
+    public void validateCreate(CredentialRequest createCredentialRequest) {
+        ValidationResultBuilder resultBuilder = new ValidationResultBuilder();
+        ValidationResult validationResult = Optional.ofNullable(providerValidators.get(createCredentialRequest.getCloudPlatform()))
+                .map(validator -> validator.validateCreate(createCredentialRequest, resultBuilder))
+                .orElse(resultBuilder.build());
+
+        if (validationResult.hasError()) {
+            throw new BadRequestException(validationResult.getFormattedErrors());
+        }
+    }
+
+    public void validateParameters(Platform platform, Json json) {
+        credentialDefinitionService.checkPropertiesRemoveSensitives(platform, json);
+    }
+
+    public void validateCredentialCloudPlatform(String cloudPlatform) {
+        if (!enabledPlatforms.contains(cloudPlatform)) {
+            throw new BadRequestException(String.format("There is no such cloud platform as '%s'", cloudPlatform));
+        }
+    }
+
+    @Cacheable(cacheNames = "credentialCloudPlatformCache")
+    public Set<String> getValidPlatforms() {
+        return enabledPlatforms
+                .stream()
+                .filter(this::isCredentialCloudPlatformValid)
+                .collect(Collectors.toSet());
+    }
+
+    public boolean isCredentialCloudPlatformValid(String cloudPlatform) {
+        return enabledPlatforms.contains(cloudPlatform);
+    }
+
+    public ValidationResult validateCredentialUpdate(Credential original, Credential newCred, CredentialType type) {
+        ValidationResultBuilder resultBuilder = new ValidationResultBuilder();
+        if (!original.getCloudPlatform().equals(newCred.getCloudPlatform())) {
+            resultBuilder.error(String.format("CloudPlatform of the credential cannot be changed! Original: '%s' New: '%s'.",
+                    original.getCloudPlatform(), newCred.getCloudPlatform()));
+            return resultBuilder.build();
+        }
+        if (original.getType() != null && !type.equals(original.getType())) {
+            resultBuilder.error(String.format("Credential type must be %s type and the current is %s.", type, original.getType()));
+            return resultBuilder.build();
+        }
+        return Optional.ofNullable(providerValidators.get(newCred.getCloudPlatform()))
+                .map(validator -> validator.validateUpdate(original, newCred, resultBuilder))
+                .orElse(resultBuilder.build());
+    }
+
+    public ValidationResult validateAwsCredentialRequest(CredentialRequest credentialRequest) {
+        ValidationResultBuilder resultBuilder = new ValidationResultBuilder();
+        resultBuilder.ifError(() -> !CloudPlatform.AWS.name().equalsIgnoreCase(credentialRequest.getCloudPlatform()),
+                "Credential request is not for AWS.");
+        resultBuilder.ifError(() -> StringUtils.isBlank(Optional.ofNullable(credentialRequest.getAws())
+                .map(AwsCredentialParameters::getRoleBased)
+                .map(RoleBasedParameters::getRoleArn)
+                .orElse(null)), "Role ARN is not found in credential request.");
+        return resultBuilder.build();
+    }
+}

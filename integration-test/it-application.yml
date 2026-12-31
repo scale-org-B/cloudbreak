@@ -1,0 +1,14 @@
+mock:
+  server:
+    address: test
+  imagecatalog:
+    server: mock-infrastructure
+    port: 10090
+
+integrationtest:
+  outputdir: /it
+  parallel: classes
+  defaultBlueprintName: hdp-small-default
+  command: suites
+  cleanup:
+    cleanupBeforeStart: false

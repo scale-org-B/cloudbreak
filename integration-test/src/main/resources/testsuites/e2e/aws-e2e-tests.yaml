@@ -1,0 +1,24 @@
+name: "aws-e2e-tests"
+tests:
+  - name: "aws_e2e_tests"
+    excludedGroups: [ azure_singlerg ]
+    classes:
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaRebuildTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaScalingTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaRecipeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.freeipa.FreeIpaRotationTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXRepairTests
+        excludedMethods:
+          - testSecretRotationAndMasterRepairWithTerminatedInstances
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXSecretRotationTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxImagesTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxSecurityTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.SdxRecipeTests
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.InternalSdxRepairWithRecipeTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.proxy.ModifyProxyConfigE2ETest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXCustomEncryptionProfileTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXEnableEncryptionProfileTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXDisableEncryptionProfileTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.database.RedbeamsDatabaseInstanceTypeFallbackE2ETest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.sdxpro.SdxLightDutyProLifecycleTest
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.sdx.sdxpro.SdxEnterpriseProLifecycleTest

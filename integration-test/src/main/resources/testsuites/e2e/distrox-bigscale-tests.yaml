@@ -1,0 +1,11 @@
+name: "distrox-bigscale-tests"
+tests:
+  - name: "distrox_bigscale_tests"
+    parameters: {
+      host_group: worker,
+      scale_up_target: 200,
+      scale_down_target: 200,
+      times: 4,
+    }
+    classes:
+      - name: com.sequenceiq.it.cloudbreak.testcase.e2e.distrox.DistroXBigScaleTest

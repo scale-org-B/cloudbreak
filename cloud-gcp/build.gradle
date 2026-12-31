@@ -1,0 +1,71 @@
+apply plugin: 'java-library'
+
+repositories {
+    maven { url = "$repoUrl" }
+    maven { url '= "$springRepoUrl"' }
+    mavenCentral()
+}
+
+jar {
+    archiveBaseName = 'cloud-gcp'
+    archiveFileName= 'cloud-gcp.jar'
+}
+
+dependencies {
+
+    implementation project(':common')
+    implementation project(':cloud-api')
+    implementation project(':cloud-reactor')
+    implementation project(':cloud-common')
+    implementation project(':cloud-template')
+    implementation project(':auth-connector')
+
+    implementation group: 'com.dyngr',                     name: 'polling',                                    version: "$dyngrPollingVersion"
+    implementation group: 'org.slf4j',                     name: 'slf4j-api',                                  version: "$slf4jApiVersion"
+    implementation group: 'org.apache.commons',            name: 'commons-lang3',                              version: "$apacheCommonsLangVersion"
+    implementation group: 'commons-io',                    name: 'commons-io',                                 version: "$apacheCommonsIoVersion"
+    implementation group: 'commons-codec',                 name: 'commons-codec',                              version: "$commonsCodecVersion"
+    implementation (group: 'com.google.apis',              name: 'google-api-services-compute',                version: 'v1-rev20261106-2.9.4') {
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-iam',                   version: 'v1-rev20231026-2.0.0') {
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-storage',               version: 'v1-rev20261117-2.9.4'){
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-dns',                   version: 'v2-rev20220505-1.32.1'){
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-cloudkms',              version: 'v1-rev20261207-2.9.4'){
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-sqladmin',              version: 'v1-rev20261018-2.9.4'){
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-cloudresourcemanager',  version: 'v3-rev20261115-2.9.4'){
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.apis',               name: 'google-api-services-monitoring',            version: 'v3-rev20260129-2.9.4'){
+        exclude group: 'com.google.api-client', module:'google-api-client'
+    }
+    implementation (group: 'com.google.auth',               name: 'google-auth-library-oauth2-http',           version: '1.61.0') {
+        exclude group: 'com.google.http-client', module:'google-http-client'
+    }
+    implementation (group: 'com.google.http-client',        name: 'google-http-client-jackson2',               version: "$googleHttpClientVersion") {
+        exclude group: 'com.google.http-client', module:'google-http-client'
+    }
+    implementation (group: 'com.google.api-client',        name: 'google-api-client',                          version: '2.9.4') {
+        exclude group: 'junit', module: 'junit'
+    }
+    implementation     group: 'com.google.guava',          name: 'guava',                                      version: "$guavaVersion"
+
+    testImplementation project(path: ':cloud-common', configuration: 'tests')
+    testImplementation project(path: ':core-model', configuration: 'tests')
+    testImplementation project(':cloud-reactor')
+    testImplementation project(':template-manager-tag')
+    testImplementation        group: 'org.springframework.boot',  name: 'spring-boot-starter-test',       version: "$springBootVersion"
+
+    // mockito juniper depends on ByteBuddy 1.9.7, but hibernate use older version
+    implementation group: 'net.bytebuddy',          name: 'byte-buddy',                   version: "$byteBuddyVersion"
+}

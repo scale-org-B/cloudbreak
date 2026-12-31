@@ -1,0 +1,52 @@
+plugins {
+  id "java-library"
+}
+
+repositories {
+  maven { url = "$repoUrl" }
+  mavenCentral()
+  maven { url "https://cloudbreak-maven.s3.amazonaws.com/releases" }
+  maven { url "https://repo.spring.io/release" }
+  maven { url "https://plugins.gradle.org/m2/" }
+}
+
+jar {
+  archiveBaseName = 'cluster-cm'
+}
+
+configurations.all {
+    resolutionStrategy {
+        force "net.bytebuddy:byte-buddy:${byteBuddyVersion}"
+    }
+}
+
+dependencies {
+  implementation (group: 'com.cloudera.api.swagger',           name: 'cloudera-manager-api-swagger',version: "$cmClientVersion") {
+    transitive = false
+  }
+  implementation project(':auth-connector')
+  implementation project(':cluster-api')
+  implementation project(':common')
+  implementation project(':core-api')
+  implementation project(':core-model')
+  implementation project(':client-cm')
+  implementation project(':cloud-api')
+  implementation project(':cloud-common')
+  implementation project(':environment-common')
+  implementation project(':structuredevent-model')
+  implementation project(':template-manager-cmtemplate')
+  implementation project(':template-manager-core')
+  implementation project(':workspace')
+
+  implementation            group: "joda-time",                 name: "joda-time",                               version: "2.15.2"
+  implementation            group: 'org.hibernate',             name: 'hibernate-envers',                        version: "$hibernateCoreVersion"
+  implementation            group: 'com.dyngr',                 name: 'polling',                                 version: "$dyngrPollingVersion"
+
+  testImplementation project(path: ':common', configuration: 'tests')
+
+  testImplementation (group: 'org.mockito',             name: 'mockito-core',          version: "$mockitoVersion") {
+    exclude group: 'org.hamcrest'
+  }
+  testImplementation        group: 'org.hamcrest',              name: 'hamcrest',                       version: "$hamcrestVersion"
+  testImplementation        group: 'org.springframework.boot',  name: 'spring-boot-starter-test',       version: "$springBootVersion"
+}

@@ -1,0 +1,9 @@
+docker_images:
+  cloudbreak-environment:
+    image: hortonworks/cloudbreak-environment
+    env:
+      govcloud: exclude
+  cloudbreak-environment-govcloud:
+    image: hortonworks/cloudbreak-environment-govcloud
+    env:
+      govcloud: exclusive

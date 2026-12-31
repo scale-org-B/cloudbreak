@@ -1,0 +1,67 @@
+docker_images:
+  cloudbreak:
+    image: hortonworks/cloudbreak
+    env:
+      govcloud: exclude
+  cloudbreak-govcloud:
+    image: hortonworks/cloudbreak-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-autoscale:
+    image: hortonworks/cloudbreak-autoscale
+    env:
+      govcloud: exclude
+  cloudbreak-autoscale-govcloud:
+    image: hortonworks/cloudbreak-autoscale-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-datalake:
+    image: hortonworks/cloudbreak-datalake
+    env:
+      govcloud: exclude
+  cloudbreak-datalake-govcloud:
+    image: hortonworks/cloudbreak-datalake-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-environment:
+    image: hortonworks/cloudbreak-environment
+    env:
+      govcloud: exclude
+  cloudbreak-environment-govcloud:
+    image: hortonworks/cloudbreak-environment-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-freeipa:
+    image: hortonworks/cloudbreak-freeipa
+    env:
+      govcloud: exclude
+  cloudbreak-freeipa-govcloud:
+    image: hortonworks/cloudbreak-freeipa-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-redbeams:
+    image: hortonworks/cloudbreak-redbeams
+    env:
+      govcloud: exclude
+  cloudbreak-redbeams-govcloud:
+    image: hortonworks/cloudbreak-redbeams-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-mock-thunderhead: hortonworks/cloudbreak-mock-thunderhead
+  cloudbreak-mock-infrastructure: hortonworks/cloudbreak-mock-infrastructure
+  cloudbreak-externalizedcompute:
+    image: hortonworks/cloudbreak-externalizedcompute
+    env:
+      govcloud: exclude
+  cloudbreak-externalizedcompute-govcloud:
+    image: hortonworks/cloudbreak-externalizedcompute-govcloud
+    env:
+      govcloud: exclusive
+  cloudbreak-remote-environment:
+    image: hortonworks/cloudbreak-remote-environment
+    env:
+      govcloud: exclude
+  cloudbreak-remote-environment-govcloud:
+    image: hortonworks/cloudbreak-remote-environment-govcloud
+    env:
+      govcloud: exclusive

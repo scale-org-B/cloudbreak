@@ -1,0 +1,7 @@
+name: "mock-tests"
+tests:
+  - name: "long running mock testcases"
+    classes:
+      - name: com.sequenceiq.it.cloudbreak.testcase.mock.DistroXClusterUpscaleDownscaleTest
+        includedMethods:
+          - testScaleDownAndUpManyTimes

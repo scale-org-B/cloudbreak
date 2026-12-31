@@ -1,0 +1,168 @@
+server:
+  servlet:
+    context-path: "/maintenance"
+  shutdown: graceful
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+server.port: 8093
+
+management:
+  endpoints:
+    web:
+      base-path: "/"
+      exposure:
+        include: info,health,prometheus
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    metrics:
+      enabled: true
+      export:
+        prometheus:
+          enabled: true
+    prometheus:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: "readinessState,hikariState"
+  metrics:
+    distribution:
+      slo:
+        "[http.server.requests]": "125ms, 250ms, 500ms, 1s, 2s"
+      percentiles:
+        "[http.server.requests]": "0.5, 0.95"
+  info:
+    env:
+      enabled: true
+
+maintenance:
+  schema.migration.auto: true
+  client.id: maintenance
+  cert.dir: /certs/
+  dispatcher:
+    enabled: false
+    interval-in-minutes: 15
+    # Fails runs stuck in RUNNING; scheduled only while the dispatcher is enabled.
+    reconciler:
+      enabled: true
+      interval-in-minutes: 5
+      # Dispatch never acknowledged by the submitter (dispatcher died mid-dispatch). Raised at runtime to at least
+      # the submitter connect + read timeout.
+      unacknowledged-threshold-minutes: 10
+      # Submitter accepted the dispatch (HTTP 202) but never reported COMPLETED/FAILED.
+      accepted-timeout-minutes: 1440
+      batch-size: 500
+    submitter:
+      # Outbound HTTP to submitter execute callbacks (not bound by the 15-minute tick interval).
+      connect-timeout-ms: 30000
+      read-timeout-ms: 120000
+      internal-auth-enabled: true
+  # Submitter service base URLs for dispatch execute callbacks (target services, not this service).
+  cloudbreak:
+    url: http://localhost:9091
+    server:
+      # Context path on the target Cloudbreak service.
+      contextPath: /cb
+  datalake:
+    url: http://localhost:8086
+    server:
+      contextPath: /dl
+  freeipa:
+    url: http://localhost:8090
+    server:
+      contextPath: /freeipa
+  # Environment service: read by maintenance notifications (environment name, cloud platform) and used to register the
+  # notification distribution list before sending.
+  environment:
+    url: http://localhost:8088
+    server:
+      contextPath: /environmentservice
+  db:
+    port.5432.tcp.port: 5432
+    port.5432.tcp.addr: 127.0.0.1
+    env:
+      user: postgres
+      pass:
+      db: maintenancedb
+      schema: public
+      cert.file: database.crt
+      ssl: false
+  etc.config.dir: /etc/maintenance
+
+spring:
+  application:
+    name: MaintenanceService
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true
+        jdbc:
+          batch_size: 400
+        order_inserts: true
+        order_updates: true
+  lifecycle:
+    timeout-per-shutdown-phase: 60s
+  main:
+    allow-circular-references: true
+  freemarker:
+    template-loader-path: classpath:/
+    prefer-file-system-access: false
+
+rest:
+  debug: false
+
+cdp.structuredevent:
+  rest:
+    contentlogging: true
+
+cert:
+  validation: true
+  ignorePreValidation: false
+
+secret:
+  application: maintenance/shared
+  engine: "com.sequenceiq.cloudbreak.service.secret.vault.VaultKvV2Engine"
+
+vault:
+  addr: localhost
+  port: 8200
+  ssl.enabled: false
+  kv.engine.v2.path: secret
+  config.enabled: true
+  auth:
+    type: "token"
+    kubernetes:
+      service.account.token.path: /var/run/secrets/kubernetes.io/serviceaccount/token
+      mount.path: "dps-dev"
+      login.role: "cloudbreak.default"
+
+altus:
+  audit:
+    enabled: false
+    endpoint: localhost:8982
+  ums:
+    host: localhost
+    caller: maintenance
+
+cdp:
+  console:
+    url: https://localhost
+
+# The notification module schedules its own cleanup job; keep it off until maintenance notifications are rolled out.
+thunderheadnotification:
+  cleanup:
+    enabled: false
+
+notification:
+  sender:
+    weekly:
+      enabled: false
+
+crn:
+  partition: cdp
+  region: us-west-1

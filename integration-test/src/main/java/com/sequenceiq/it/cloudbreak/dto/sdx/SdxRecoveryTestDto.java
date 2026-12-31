@@ -1,0 +1,25 @@
+package com.sequenceiq.it.cloudbreak.dto.sdx;
+
+import com.sequenceiq.it.cloudbreak.Prototype;
+import com.sequenceiq.it.cloudbreak.context.TestContext;
+import com.sequenceiq.it.cloudbreak.dto.AbstractSdxTestDto;
+import com.sequenceiq.sdx.api.model.SdxRecoveryRequest;
+import com.sequenceiq.sdx.api.model.SdxRecoveryResponse;
+
+@Prototype
+public class SdxRecoveryTestDto extends AbstractSdxTestDto<SdxRecoveryRequest, SdxRecoveryResponse, SdxRecoveryTestDto> {
+
+    public SdxRecoveryTestDto(SdxRecoveryRequest request, TestContext testContext) {
+        super(request, testContext);
+    }
+
+    public SdxRecoveryTestDto(TestContext testContext) {
+        super(new SdxRecoveryRequest(), testContext);
+    }
+
+    @Override
+    public SdxRecoveryTestDto valid() {
+        return this;
+    }
+
+}

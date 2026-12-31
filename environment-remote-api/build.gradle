@@ -1,0 +1,29 @@
+buildscript {
+  repositories {
+    maven { url = "$repoUrl" }
+    mavenCentral()
+  }
+}
+
+plugins {
+  id 'java-library'
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  implementation project(':common')
+  implementation project(':auth-connector')
+  implementation project(":authorization-common-api")
+  implementation project(":structuredevent-api-cdp")
+  implementation project(":structuredevent-model")
+  implementation project(":environment-public-api-client")
+  implementation project(":servicediscovery-api-client")
+
+  implementation     group: 'org.glassfish.jersey.media',  name: 'jersey-media-multipart',         version: "$jerseyCoreVersion"
+  implementation     group: 'org.openapitools',            name: 'jackson-databind-nullable',      version: "$jacksonDatabindNullable"
+
+  testImplementation project(path: ':common', configuration: 'tests')
+}
