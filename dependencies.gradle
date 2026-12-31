@@ -39,7 +39,7 @@ ext {
   nettyVersion = '4.2.19.Final'
   reactorNettyHttp = '1.3.8'
   reactorBomVersion = '2025.0.8'
-  okhttpVersion = '5.5.0'
+  okhttpVersion = '5.5.1'
   tomcatVersion = '11.0.26'
 
   // Cloud SDKs
