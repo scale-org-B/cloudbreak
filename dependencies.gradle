@@ -81,7 +81,7 @@ ext {
   gsonVersion = '2.14.0'
   jjwtVersion = '0.13.0'
   nimbusJoseJwt = '10.10'
-  jacksonVersion = '2.22.3'
+  jacksonVersion = '2.23.1'
   jsonSmartVersion = '2.4.9'
   snakeYamlVersion = '2.7'
   xerces = '2.12.2'
