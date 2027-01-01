@@ -95,7 +95,7 @@ ext {
   // Protobuf
   protobufVersion = '3.25.5'
   e2eTestProtobufVersion = '4.36.2'
-  grpcVersion = '1.82.2'
+  grpcVersion = '1.86.0'
   openTelemetryVersion = '1.67.0'
 
   // Google
